@@ -13,7 +13,7 @@
     var div = document.createElement('div');
     div.className = 'course-row';
     div.innerHTML =
-      '<label>Course<input class="c-name" value="' + c.name + '"></label>' +
+      '<label>Course<input class="c-name" value="' + esc(c.name) + '"></label>' +
       '<label>Difficulty 1 to 5<input class="c-diff" type="number" min="1" max="5" value="' + c.difficulty + '"></label>' +
       '<label>Topics<input class="c-topics" type="number" min="1" value="' + c.topics + '"></label>' +
       '<label>Exam date<input class="c-exam" type="date" value="' + c.examDate + '"></label>' +
@@ -51,6 +51,8 @@
     };
   }
 
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return 'NGN ' + Number(n).toLocaleString('en-NG'); }
 
   function render(r) {
@@ -76,14 +78,14 @@
       return '<tr><td><b>' + p.name + '</b></td><td>' + p.daysLeft + ' days</td><td>' + p.planned + '/' + p.needed +
         '</td><td>' + p.online + ' online, ' + p.offline + ' offline</td><td>' + p.coverage + '%</td><td><span class="' + cls + '">' + p.risk + '</span></td></tr>';
     }).join('');
-    $('courseTable').innerHTML = '<table><thead><tr><th>Course</th><th>Exam in</th><th>Sessions</th><th>Split</th><th>Coverage</th><th>Risk</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    $('courseTable').innerHTML = '<table><thead><tr><th>Course</th><th>Exam in</th><th scope="col">Sessions</th><th scope="col">Split</th><th scope="col">Coverage</th><th scope="col">Risk</th></tr></thead><tbody>' + rows + '</tbody></table>';
     $('advice').textContent = r.advice.join(' ');
     $('schedule').innerHTML = r.schedule.slice(0, 12).map(function (s) {
-      return '<div class="slot ' + s.kind + '"><b>Day ' + (s.day + 1) + ', ' + String(s.hour).padStart(2, '0') + ':00, ' + s.course + '</b>' +
+      return '<div class="slot ' + s.kind + '"><b>Day ' + (s.day + 1) + ', ' + String(s.hour).padStart(2, '0') + ':00, ' + esc(s.course) + '</b>' +
         '<span>' + (s.kind === 'online' ? 'Light likely, ' + s.power + '% chance. ' : 'Offline block. ') + s.task + '</span></div>';
     }).join('');
     $('packBox').innerHTML = r.offlinePack.map(function (p) {
-      return '<div class="pack-item"><b>' + p.course + '</b><ul>' + p.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></div>';
+      return '<div class="pack-item"><b>' + esc(p.course) + '</b><ul>' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
     try { localStorage.setItem('lightledger-last', JSON.stringify(x)); } catch (e) {}
     renderDash(r);
@@ -105,7 +107,7 @@
     }
     $('dashChart').innerHTML = bars;
     $('dashRows').innerHTML = r.perCourse.map(function (p) {
-      return '<div class="dash-row"><span><b>' + p.name + '</b> ' + p.planned + '/' + p.needed +
+      return '<div class="dash-row"><span><b>' + esc(p.name) + '</b> ' + p.planned + '/' + p.needed +
         ' sessions</span><span class="ok">' + p.risk + '</span></div>';
     }).join('');
     var firstOnline = r.schedule.filter(function (s) { return s.kind === 'online'; })[0];
@@ -142,6 +144,51 @@
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'lightledger-plan.json'; a.click();
     URL.revokeObjectURL(a.href);
+  });
+
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 400);
+  }
+  function importCsv(text) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var out = window.LightLedger.parseCoursesCsv(text, today.toISOString().slice(0, 10));
+    if (out.courses.length) {
+      var box = $('courseRows'); box.innerHTML = '';
+      out.courses.forEach(function (c) { box.appendChild(courseRow(c)); });
+      build();
+    }
+    $('importStatus').textContent =
+      (out.courses.length ? 'Imported ' + out.courses.length + ' courses. ' : 'Nothing imported. ') +
+      (out.errors.length ? out.errors.join(' ') : 'No row errors.');
+  }
+  $('importCsvBtn').addEventListener('click', function () { importCsv($('csvText').value); });
+  $('csvFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    f.text().then(importCsv).catch(function () { $('importStatus').textContent = 'Could not read that file.'; });
+  });
+  $('sampleCsvBtn').addEventListener('click', function () {
+    download('lightledger-courses.csv', window.LightLedger.coursesToCsv(SAMPLE), 'text/csv');
+  });
+  $('packDownloadBtn').addEventListener('click', function () {
+    if (!last || !last.ok) return;
+    download('lightledger-offline-pack-' + last.receipt.hash + '.txt',
+      window.LightLedger.offlinePackText(last));
+  });
+  $('shareBtn').addEventListener('click', function () {
+    if (!last || !last.ok) return;
+    var data = window.LightLedger.shareReceipt(last);
+    data.url = location.href.split('#')[0];
+    if (navigator.share) {
+      navigator.share(data).then(function () { $('shareStatus').textContent = 'Receipt shared.'; })
+        .catch(function () { $('shareStatus').textContent = 'Share cancelled.'; });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(data.title + '\n' + data.text + '\n' + data.url);
+      $('shareStatus').textContent = 'Share not available here, receipt copied instead.';
+    }
   });
 
   var burger = $('burger'), menu = $('menu');

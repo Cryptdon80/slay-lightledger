@@ -3,3 +3,11 @@
   WhatsApp summary, JSON export, 3 theme swatches, 18 tests passing.
 
 - 2026-12-23 redesign: white clean fintech hero, left headline with violet accents, top nav with violet CTA, CSS laptop and phone dashboard mock mirroring the live receipt (coverage, data cost, budget left, session chart, course rows). Core allocator and 18 tests unchanged. Theme swatches removed, violet is the identity.
+
+Motion layer 2026-12-23: 3D tilt, parallax layers, floating icon chips, orbit rings, shine sweep, scroll reveal, reduced motion respected. Layout and logo unchanged.
+
+Super build 2026-12-23: course CSV import (file, paste, sample download,
+header aliases, quoted fields, line errors), exam countdown risk with
+pressure level and sessions per day needed, offline pack .txt download,
+share receipt with copy fallback, accessibility (skip link, focus rings,
+table caption and scope, live status, escaped course names). 28 tests.

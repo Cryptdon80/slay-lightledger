@@ -44,5 +44,50 @@ t('bigger budget allows more online sessions', () => {
 });
 t('per course risk labels valid', () => { const r = L.plan(structuredClone(base)); ok(r.perCourse.every(p => ['Covered', 'Tight', 'At risk'].includes(p.risk))); });
 
+
+t('csv import aliases and quoted name', () => {
+  const out = L.parseCoursesCsv('code,level,units,date\n"MTH, 201",5,12,2027-01-05', '2026-12-24');
+  eq(out.courses.length, 1); eq(out.courses[0].name, 'MTH, 201'); eq(out.errors.length, 0);
+});
+t('csv import bad rows named by line, good rows kept', () => {
+  const out = L.parseCoursesCsv('course,difficulty,topics,examDate\nCSC 205,4,10,2027-01-08\nBAD,9,2,2027-01-08\nOLD,3,2,2020-01-01', '2026-12-24');
+  eq(out.courses.length, 1); ok(out.errors[0].includes('Line 3')); ok(out.errors[1].includes('Line 4'));
+});
+t('csv no header positional', () => {
+  const out = L.parseCoursesCsv('PHY 201,4,9,2027-01-09', '2026-12-24');
+  eq(out.courses[0].name, 'PHY 201');
+});
+t('csv round trip', () => {
+  const csv = L.coursesToCsv(base.courses);
+  const out = L.parseCoursesCsv(csv, '2026-12-24');
+  eq(out.courses.length, 3); eq(out.courses[0].examDate, '2027-01-05');
+});
+t('countdown critical near exam', () => {
+  const c = L.countdownRisk({ examDate: '2026-12-25' }, '2026-12-24', 10, 10);
+  eq(c.level, 'critical'); eq(c.daysLeft, 1); ok(c.action.includes('start today'));
+});
+t('countdown shortfall action', () => {
+  const c = L.countdownRisk({ examDate: '2027-01-20' }, '2026-12-24', 4, 10);
+  eq(c.shortfall, 6); ok(c.action.includes('6 more sessions'));
+});
+t('plan per course carries countdown', () => {
+  const r = L.plan(structuredClone(base));
+  ok(r.perCourse.every(p => p.countdown && p.countdown.label.includes('Exam in')));
+});
+t('offline pack text complete', () => {
+  const r = L.plan(structuredClone(base)); const txt = L.offlinePackText(r);
+  ok(txt.includes(r.receipt.hash)); ok(txt.includes('MTH 201'));
+  ok(txt.includes('Exam countdown')); ok(!txt.includes('—'));
+});
+t('share receipt payload', () => {
+  const r = L.plan(structuredClone(base)); const sh = L.shareReceipt(r);
+  ok(sh.title.includes(r.receipt.hash)); ok(sh.text.includes('MTH 201'));
+});
+t('imported courses plan end to end', () => {
+  const out = L.parseCoursesCsv('course,difficulty,topics,examDate\nPHY 201,4,9,2027-01-09\nCHM 201,3,7,2027-01-11', '2026-12-24');
+  const b = structuredClone(base); b.courses = out.courses;
+  const r = L.plan(b); ok(r.ok); eq(r.perCourse.length, 2);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

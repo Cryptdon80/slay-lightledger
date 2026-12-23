@@ -7,9 +7,10 @@ Solution: a transparent study agent that allocates sessions by course
 difficulty, exam distance, light probability and a naira data budget,
 then prints a costed receipt with risk labels and an offline pack.
 Built with: vanilla JavaScript, deterministic planner in core.js,
-18 automated tests, no server, works offline.
+28 automated tests, no server, works offline.
 Demo video script, under 3 minutes: problem in hostel, load sample,
 build plan, read receipt, show at risk course, download offline pack,
-copy WhatsApp summary, proof section honesty.
-Still needed before submit: live demo link, repo link, demo video,
-final theme pick by DoN.
+import a CSV, read countdown risk, download offline pack text, share receipt, proof section honesty.
+Live: https://cryptdon80.github.io/slay-lightledger/
+Repo: https://github.com/Cryptdon80/slay-lightledger
+Still needed before submit: demo video under 3 minutes, then Devpost submit.

@@ -151,7 +151,8 @@
         needed: need[c.name], planned: got,
         online: allocated[c.name].online, offline: allocated[c.name].offline,
         coverage: need[c.name] ? Math.round(got / need[c.name] * 100) : 100,
-        risk: got >= need[c.name] ? 'Covered' : (got >= need[c.name] * 0.7 ? 'Tight' : 'At risk')
+        risk: got >= need[c.name] ? 'Covered' : (got >= need[c.name] * 0.7 ? 'Tight' : 'At risk'),
+        countdown: countdownRisk(c, today, got, need[c.name])
       };
     });
 
@@ -191,6 +192,123 @@
     return { ok: true, receipt: receipt, perCourse: perCourse, schedule: schedule, offlinePack: offlinePack, advice: advice };
   }
 
+
+  /* Exam countdown risk: time pressure separate from coverage risk.
+     A covered course can still be urgent if the exam is tomorrow. */
+  function countdownRisk(c, today, planned, needed) {
+    var days = daysBetween(today, c.examDate);
+    var perDay = days > 0 ? Math.round(needed / days * 10) / 10 : needed;
+    var level, label;
+    if (days <= 2) { level = 'critical'; label = days <= 0 ? 'Exam today' : 'Exam in ' + days + (days === 1 ? ' day' : ' days'); }
+    else if (days <= 5) { level = 'high'; label = 'Exam in ' + days + ' days'; }
+    else if (days <= 10) { level = 'medium'; label = 'Exam in ' + days + ' days'; }
+    else { level = 'low'; label = 'Exam in ' + days + ' days'; }
+    var shortfall = Math.max(0, needed - planned);
+    return { daysLeft: days, level: level, label: label,
+      sessionsPerDayNeeded: perDay, shortfall: shortfall,
+      action: shortfall > 0
+        ? 'Find ' + shortfall + ' more sessions before the exam, or cut to past question topics.'
+        : (level === 'critical' || level === 'high'
+          ? 'Plan covers it, but start today. No slack for a dark evening.'
+          : 'Plan covers it with time to spare.') };
+  }
+
+  /* Course CSV import. Header aliases, quoted fields, bad rows named
+     by line so a student can fix a spreadsheet export fast. */
+  function splitCsvLine(line) {
+    var out = [], cur = '', quoted = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (quoted) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else cur += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { out.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseCoursesCsv(text, today) {
+    var lines = String(text || '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+    if (!lines.length) return { courses: [], errors: ['CSV is empty.'] };
+    var head = splitCsvLine(lines[0]).map(function (h) { return h.toLowerCase().replace(/[^a-z]/g, ''); });
+    function col(names) {
+      for (var i = 0; i < head.length; i++) if (names.indexOf(head[i]) !== -1) return i;
+      return -1;
+    }
+    var ci = {
+      name: col(['course', 'coursename', 'name', 'code', 'coursecode']),
+      difficulty: col(['difficulty', 'hard', 'level']),
+      topics: col(['topics', 'topiccount', 'units']),
+      examDate: col(['examdate', 'exam', 'date'])
+    };
+    var hasHeader = ci.name !== -1 || ci.examDate !== -1;
+    if (!hasHeader) ci = { name: 0, difficulty: 1, topics: 2, examDate: 3 };
+    var courses = [], errors = [];
+    for (var r = hasHeader ? 1 : 0; r < lines.length; r++) {
+      var cells = splitCsvLine(lines[r]);
+      var c = {
+        name: ci.name >= 0 ? (cells[ci.name] || '') : '',
+        difficulty: ci.difficulty >= 0 ? Number(cells[ci.difficulty]) : 3,
+        topics: ci.topics >= 0 ? Number(cells[ci.topics]) : 8,
+        examDate: ci.examDate >= 0 ? (cells[ci.examDate] || '') : ''
+      };
+      var errs = validateCourse(c, today || '2000-01-01');
+      if (errs.length) errors.push('Line ' + (r + 1) + ': ' + errs.join(' '));
+      else courses.push(c);
+      if (courses.length >= 12) { errors.push('Import capped at 12 courses.'); break; }
+    }
+    if (!courses.length && !errors.length) errors.push('No course rows found.');
+    return { courses: courses, errors: errors };
+  }
+
+  function coursesToCsv(courses) {
+    function q(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var rows = ['course,difficulty,topics,examDate'];
+    (courses || []).forEach(function (c) {
+      rows.push([q(c.name), c.difficulty, c.topics, q(c.examDate)].join(','));
+    });
+    return rows.join('\n');
+  }
+
+  /* Offline pack as a plain text file a student can keep on the phone
+     and open with no light and no data. */
+  function offlinePackText(result) {
+    if (!result || !result.ok) return 'LightLedger offline pack: build a plan first.';
+    var r = result.receipt, out = [];
+    out.push('LightLedger offline pack');
+    out.push('Receipt ' + r.hash + ' | ' + r.sessions + ' sessions | ' + r.coverage + '% coverage');
+    out.push('Data cost about NGN ' + r.dataCostNaira + ' of NGN ' + r.budgetNaira + ' budget');
+    out.push('');
+    out.push('Download inside the first powered window:');
+    result.offlinePack.forEach(function (p) {
+      out.push('');
+      out.push(p.course);
+      p.items.forEach(function (i) { out.push('- ' + i); });
+    });
+    out.push('');
+    out.push('First days schedule:');
+    result.schedule.slice(0, 24).forEach(function (s) {
+      out.push('Day ' + (s.day + 1) + ' ' + String(s.hour).padStart(2, '0') + ':00 ' + s.course +
+        ' (' + s.kind + ') ' + s.task);
+    });
+    out.push('');
+    out.push('Exam countdown:');
+    result.perCourse.forEach(function (p) {
+      out.push(p.name + ': ' + p.countdown.label + ', ' + p.risk + '. ' + p.countdown.action);
+    });
+    return out.join('\n');
+  }
+
+  function shareReceipt(result) {
+    if (!result || !result.ok) return { title: 'LightLedger', text: 'Build a plan first.' };
+    return { title: 'LightLedger plan receipt ' + result.receipt.hash,
+      text: whatsappText(result, 'student') };
+  }
+
   function fingerprint(str) {
     var h = 0x811c9dc5;
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -213,6 +331,9 @@
   var api = { plan: plan, powerAt: powerAt, courseWeight: courseWeight,
     sessionsNeeded: sessionsNeeded, validateCourse: validateCourse,
     whatsappText: whatsappText, fingerprint: fingerprint,
+    parseCoursesCsv: parseCoursesCsv, coursesToCsv: coursesToCsv,
+    countdownRisk: countdownRisk, offlinePackText: offlinePackText,
+    shareReceipt: shareReceipt,
     DATA_MB_PER_ONLINE_HOUR: DATA_MB_PER_ONLINE_HOUR, SESSION_MINUTES: SESSION_MINUTES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LightLedger = api;

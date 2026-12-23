@@ -41,21 +41,23 @@ Run the tests with Node:
 
     node tests.js
 
-18 tests cover the planner, budget cap, zero budget offline mode, no
+28 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
 power mode, invalid inputs, urgency weighting, overnight power windows,
 receipt stability and the WhatsApp summary.
 
 ## Honest proof
 
 Implemented and tested: deterministic planner in core.js, power window
-model, data budget cap, risk labels, receipt fingerprint, exports.
+model, data budget cap, risk labels, exam countdown risk, course CSV
+import with line errors, receipt fingerprint, offline pack text
+download, share receipt, exports, skip link and focus states.
 
 Sample or estimated: the Unilorin courses are illustrative. Data use
 is estimated at 180 MB per online hour and labelled in the receipt.
 Light reliability is student reported, not measured from the grid.
 
 Not yet implemented: live AI tutor chat, automatic power schedule feed
-per hostel, WhatsApp reminders, timetable import.
+per hostel, WhatsApp reminders, automatic timetable sync.
 
 Responsible AI: the agent is transparent and rule based. Every
 allocation traces back to difficulty, exam distance, light probability
@@ -63,5 +65,5 @@ and budget. No marks are promised.
 
 ## Design
 
-Clean fintech ledger style, adaptable by theme swatch: emerald, navy
-or violet. The final theme is the builder's choice before submission.
+White fintech ledger style, violet identity, left headline, live
+device dashboard, 3D motion with reduced motion support.
