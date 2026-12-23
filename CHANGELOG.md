@@ -11,3 +11,5 @@ header aliases, quoted fields, line errors), exam countdown risk with
 pressure level and sessions per day needed, offline pack .txt download,
 share receipt with copy fallback, accessibility (skip link, focus rings,
 table caption and scope, live status, escaped course names). 28 tests.
+
+- Hero feature icon chips resized to consistent premium scale, 34px desktop and 30px mobile, 17px and 15px glyphs, unified stroke.
