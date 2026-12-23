@@ -272,3 +272,88 @@ html,body{overflow-x:clip}
  .hero-form{order:6;width:100%}.fineprint{order:7}.hero-stats{order:8;width:100%}
 }
 @media(max-width:900px){.laptop{margin-left:13%}.dash-main{padding:16px 14px}.dash-card{padding:8px}.dash-card b{font-size:15px}.phone{width:136px;padding:14px 13px}.phone-big{font-size:19px}}
+
+/* Continuous device motion: phone, laptop, offline card all alive.
+   Float uses independent translate/rotate so it composes with the JS
+   parallax transform instead of fighting it. */
+.hero-visual{perspective:1200px}
+.tilt-stage{transform-style:preserve-3d}
+.laptop,.phone,.float-card{
+  transform:translate3d(var(--px,0px),var(--py,0px),var(--pz,0px))
+            rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transform-style:preserve-3d;will-change:transform,translate,rotate}
+.laptop{--pz:24px;animation:laptopFloat 7s ease-in-out infinite}
+.phone{--pz:64px;overflow:hidden;animation:phoneFloat2 5.2s ease-in-out infinite}
+.float-card{--pz:88px;overflow:hidden;animation:cardFloat 4.6s ease-in-out .6s infinite}
+@keyframes laptopFloat{
+  0%,100%{translate:0 0;rotate:-.5deg}
+  50%{translate:0 -9px;rotate:.5deg}}
+@keyframes phoneFloat2{
+  0%,100%{translate:0 0;rotate:-1.6deg}
+  50%{translate:3px -15px;rotate:1.8deg}}
+@keyframes cardFloat{
+  0%,100%{translate:0 0;rotate:1.4deg}
+  50%{translate:-4px -12px;rotate:-1.6deg}}
+/* Per-device shine sweep, staggered so light travels across the scene */
+.laptop-screen{position:relative}
+.laptop-screen::after,.phone::after,.float-card::after{
+  content:"";position:absolute;top:-10%;bottom:-10%;width:42%;left:-55%;
+  pointer-events:none;z-index:3;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.38) 45%,rgba(196,181,253,.35) 55%,transparent);
+  transform:skewX(-18deg);animation:deviceShine 5.6s ease-in-out infinite}
+.phone::after{animation-delay:1.1s}
+.float-card::after{animation-delay:2s;width:60%}
+@keyframes deviceShine{0%,45%{left:-55%}78%,100%{left:120%}}
+/* Soft breathing shadows under the floating devices */
+.phone{box-shadow:0 30px 55px rgba(46,22,120,.22),0 6px 16px rgba(46,22,120,.12)}
+.float-card{box-shadow:0 22px 42px rgba(46,22,120,.2),0 4px 12px rgba(46,22,120,.1)}
+@media(max-width:900px){
+  /* Offline card back on mobile, floating over the laptop base */
+  .float-card{display:block!important;right:2px;bottom:52px;z-index:6;
+    font-size:12px;padding:8px 11px;border-radius:10px}
+  .phone{z-index:5}
+  .laptop{margin-left:15%}
+  .hero-visual{min-height:400px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .laptop,.phone,.float-card{animation:none!important;translate:none!important;
+    rotate:none!important;transform:none!important}
+  .laptop-screen::after,.phone::after,.float-card::after,.shine{display:none!important}
+}
+@media(max-width:900px){
+  .phone{left:8px}
+  .chip-book{left:14px;top:10%}
+  .chip-wifi{right:14px;top:40%}
+  .chip-bolt{left:60%;top:4px}
+  .chip-check{right:12%;bottom:6px}
+  .float-card{right:8px}
+}
+
+/* Review fixes: maths, today next 3, sensitivity, prompt generator */
+.math-box{margin-top:14px;background:#f3efff;border:1px solid #ddd0ff;border-radius:14px;
+  padding:14px 16px;line-height:1.55;font-size:14.5px;color:#2a1a5e}
+.today-panel{border-color:#ddd0ff;background:linear-gradient(180deg,#fbfaff,#fff)}
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.today-card{position:relative;border:1px solid #e4ddff;border-radius:16px;padding:18px 16px 16px 52px;
+  background:#fff;box-shadow:0 10px 26px rgba(59,20,158,.07);display:flex;flex-direction:column;gap:6px;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.today-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(59,20,158,.13)}
+.today-card.online{border-top:4px solid #7c3aed}
+.today-card.offline{border-top:4px solid #ffc24b}
+.today-num{position:absolute;left:14px;top:16px;width:26px;height:26px;border-radius:50%;
+  background:#5b2ee5;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.today-card span{color:#4b4560;line-height:1.45;font-size:14.5px}
+.prompt-box{margin-top:22px;border:1px solid #e4ddff;border-radius:16px;padding:18px;background:#fbfaff}
+.prompt-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.prompt-box textarea{width:100%;box-sizing:border-box;border:1px solid #cfc4f5;border-radius:12px;
+  padding:12px;font:inherit;line-height:1.5;background:#fff;color:#17122b}
+select{font:inherit;padding:9px 10px;border:1px solid #cfc4f5;border-radius:10px;background:#fff;color:#17122b;max-width:100%}
+#sensitivity{overflow-x:auto}
+@media(max-width:900px){
+  .today-grid{grid-template-columns:1fr}
+  .prompt-controls{grid-template-columns:1fr}
+  .today-card{padding:16px 14px 14px 50px}
+}
+@media(prefers-reduced-motion:reduce){.today-card{transition:none}.today-card:hover{transform:none}}
+
+.today-card .today-num{color:#fff}

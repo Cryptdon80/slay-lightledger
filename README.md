@@ -24,7 +24,7 @@ ignore all three, so the plan dies on the first dark evening.
 2. Enter your typical light window and how reliable it is.
 3. Enter your data budget and your price per GB.
 4. The agent weights each course by difficulty, topic load and exam
-   distance, then allocates 50 minute sessions. Hard courses get the
+   distance, then allocates sessions under a daily cap, spread across days with no day one bunching. Session length presets are 25, 50 or 75 minutes. Data presets are 60, 180 or 350 MB per online hour, with the maths shown. Hard courses get the
    powered online slots first. The data budget caps online hours, so
    the plan can never quietly overspend.
 5. You get a receipt: sessions, coverage, data cost, budget left, a
@@ -41,19 +41,22 @@ Run the tests with Node:
 
     node tests.js
 
-28 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
+40 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
 power mode, invalid inputs, urgency weighting, overnight power windows,
-receipt stability and the WhatsApp summary.
+receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator and the WhatsApp summary.
 
 ## Honest proof
 
 Implemented and tested: deterministic planner in core.js, power window
-model, data budget cap, risk labels, exam countdown risk, course CSV
+model with reliability expected minutes and reserve, data budget cap,
+daily cap spread, session and data presets with visible maths, budget
+sensitivity, today next 3, risk labels, exam countdown risk, course CSV
 import with line errors, receipt fingerprint, offline pack text
-download, share receipt, exports, skip link and focus states.
+download, share receipt, exports, optional AI prompt generator that
+runs offline and calls no model, skip link and focus states.
 
 Sample or estimated: the Unilorin courses are illustrative. Data use
-is estimated at 180 MB per online hour and labelled in the receipt.
+presets are 60, 180 or 350 MB per online hour and labelled in the receipt maths.
 Light reliability is student reported, not measured from the grid.
 
 Not yet implemented: live AI tutor chat, automatic power schedule feed

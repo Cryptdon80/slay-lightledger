@@ -13,3 +13,7 @@ share receipt with copy fallback, accessibility (skip link, focus rings,
 table caption and scope, live status, escaped course names). 28 tests.
 
 - Hero feature icon chips resized to consistent premium scale, 34px desktop and 30px mobile, 17px and 15px glyphs, unified stroke.
+
+Review fixes 2026-12-23: daily cap spread, no day one bunching, sessions land before exams, reliability expected minutes with reserve on budget and light, session and data presets with visible maths, sensitivity table, today next 3 mobile cards, honest optional AI prompt generator offline. Motion kept. 40 tests.
+
+- Arena bugfix: unique sorted non-overlapping slots, per-course urgency/difficulty daily caps, required-online honesty so NGN100 shows partial 62%, hero/planner/receipt sync, offline pack full actual schedule. Tests 46.

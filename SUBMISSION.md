@@ -5,9 +5,9 @@ Problem: Nigerian students plan revision around hostel power cuts and
 data costs that generic study apps ignore.
 Solution: a transparent study agent that allocates sessions by course
 difficulty, exam distance, light probability and a naira data budget,
-then prints a costed receipt with risk labels and an offline pack.
+under a daily cap with no day one bunching, holds a reserve against unreliable light and budget, shows its session and data preset maths and sensitivity, then prints a costed receipt with today next 3, risk labels, an offline pack and an optional offline AI prompt generator that calls no model.
 Built with: vanilla JavaScript, deterministic planner in core.js,
-28 automated tests, no server, works offline.
+40 automated tests, no server, works offline.
 Demo video script, under 3 minutes: problem in hostel, load sample,
 build plan, read receipt, show at risk course, download offline pack,
 import a CSV, read countdown risk, download offline pack text, share receipt, proof section honesty.

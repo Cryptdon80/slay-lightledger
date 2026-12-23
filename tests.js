@@ -89,5 +89,93 @@ t('imported courses plan end to end', () => {
   const r = L.plan(b); ok(r.ok); eq(r.perCourse.length, 2);
 });
 
+t('daily cap respected, no day one bunching', () => {
+  const b = structuredClone(base); b.dailyCap = 4;
+  const r = L.plan(b);
+  const days = {}; r.schedule.forEach(x => days[x.day] = (days[x.day] || 0) + 1);
+  ok(Math.max(...Object.values(days)) <= 4, 'cap broken');
+  ok((days[0] || 0) <= 4, 'day one bunched: ' + days[0]);
+  ok(r.receipt.maxSessionsInOneDay <= 4);
+  ok(r.receipt.daysUsed >= Math.ceil(r.receipt.sessions / 4), 'not spread');
+});
+t('default spread uses many days, busiest day small', () => {
+  const r = L.plan(structuredClone(base));
+  ok(r.receipt.daysUsed >= 10, 'daysUsed ' + r.receipt.daysUsed);
+  ok(r.receipt.maxSessionsInOneDay <= r.receipt.dailyCap);
+});
+t('sessions land before their exam', () => {
+  const r = L.plan(structuredClone(base));
+  const examDay = { 'MTH 201': 12, 'CSC 205': 15, 'GST 103': 19 };
+  ok(r.schedule.every(x => x.day < examDay[x.course]));
+});
+t('expected powered minutes from reliability', () => {
+  eq(L.expectedPoweredMinutes([{ start: 19, end: 23, reliability: 0.8 }]), 192);
+  eq(L.expectedPoweredMinutes([{ start: 22, end: 2, reliability: 0.5 }]), 120);
+  eq(L.expectedPoweredMinutes([]), 0);
+});
+t('reserve held back from budget and light', () => {
+  const r = L.plan(structuredClone(base));
+  eq(r.receipt.reserveBudgetNaira, 225);
+  eq(r.receipt.spendableBudgetNaira, 1275);
+  eq(r.receipt.expectedPoweredMinutesPerDay, 264); // 4h at 80% plus 2h at 60%
+  eq(r.receipt.plannedPoweredMinutesPerDay, 224);
+  ok(r.receipt.dataCostNaira <= r.receipt.spendableBudgetNaira + 60);
+  const noReserve = structuredClone(base); noReserve.reservePercent = 0;
+  ok(L.plan(noReserve).receipt.onlineSessions >= r.receipt.onlineSessions);
+});
+t('low reliability cuts online cap by power', () => {
+  const b = structuredClone(base); b.dataBudgetNaira = 20000;
+  b.powerWindows = [{ start: 19, end: 23, reliability: 0.55 }];
+  const low = L.plan(b);
+  const c = structuredClone(b); c.powerWindows = [{ start: 19, end: 23, reliability: 1 }];
+  ok(L.plan(c).math.onlineCapByPower > low.math.onlineCapByPower);
+});
+t('session and data presets maths visible', () => {
+  const m = L.sessionMath({ sessionMinutes: 25, dataMbPerHour: 60, dataPricePerGb: 350, dataBudgetNaira: 1500, reservePercent: 15 });
+  eq(m.mbPerSession, 25); eq(m.spendableBudgetNaira, 1275);
+  const b = structuredClone(base); b.sessionMinutes = 25; b.dataMbPerHour = 60;
+  const r = L.plan(b);
+  eq(r.receipt.sessionMinutes, 25); eq(r.math.mbPerSession, 25);
+  ok(r.schedule.every(x => x.minutes === 25));
+  ok(L.SESSION_PRESETS.includes(25) && L.DATA_PRESETS.length === 3);
+});
+t('invalid preset inputs rejected', () => {
+  const b = structuredClone(base); b.dailyCap = 99; ok(!L.plan(b).ok);
+  const c = structuredClone(base); c.reservePercent = 80; ok(!L.plan(c).ok);
+});
+t('sensitivity budget monotonic, reliability minutes move', () => {
+  const r = L.plan(structuredClone(base));
+  eq(r.sensitivity.length, 5);
+  ok(r.sensitivity[4].onlineCap >= r.sensitivity[1].onlineCap);
+  ok(r.sensitivity[1].onlineCap >= r.sensitivity[3].onlineCap);
+  ok(r.sensitivity[0].expectedMin < r.sensitivity[1].expectedMin);
+  ok(r.sensitivity[2].expectedMin > r.sensitivity[1].expectedMin);
+});
+t('today next 3 are day zero in time order', () => {
+  const r = L.plan(structuredClone(base));
+  eq(r.todayNext.length, 3);
+  ok(r.todayNext.every(x => x.day === 0));
+  ok(r.todayNext[0].hour <= r.todayNext[1].hour && r.todayNext[1].hour <= r.todayNext[2].hour);
+});
+t('prompt generator offline honest, per mode', () => {
+  const r = L.plan(structuredClone(base));
+  const q = L.generatePrompt(r, 'MTH 201', 'quiz');
+  ok(q.includes('MTH 201')); ok(q.includes('Quiz me')); ok(q.includes('[paste your notes'));
+  ok(!q.includes('—'));
+  ok(L.generatePrompt(r, 'CSC 205', 'past').includes('past question style'));
+  ok(L.generatePrompt(r, 'NOPE', 'explain').length > 50);
+});
+t('offline pack carries today next 3', () => {
+  const txt = L.offlinePackText(L.plan(structuredClone(base)));
+  ok(txt.includes('Today, next 3'));
+});
+
+t('slots unique sorted zero overlap incl 75 min',()=>{const b=structuredClone(base);b.sessionMinutes=75;b.dataBudgetNaira=5000;const r=L.plan(b);const keys=new Set();r.schedule.forEach(x=>{const k=x.day+'-'+x.startMinute;ok(!keys.has(k),'dup '+k);keys.add(k);eq(x.endMinute-x.startMinute,75)});for(let i=1;i<r.schedule.length;i++){const a=r.schedule[i-1],c=r.schedule[i];ok(a.day<c.day||(a.day===c.day&&a.startMinute<c.startMinute),'not sorted');if(a.day===c.day)ok(c.startMinute>=a.endMinute,'overlap')}});
+t('duplicate course names rejected',()=>{const b=structuredClone(base);b.courses[1].name='mth 201';ok(!L.plan(b).ok)});
+t('urgency difficulty course daily caps enforced',()=>{const r=L.plan(structuredClone(base));const counts={};r.schedule.forEach(x=>{const k=x.course+'|'+x.day;counts[k]=(counts[k]||0)+1});r.perCourse.forEach(p=>{Object.keys(counts).filter(k=>k.startsWith(p.name+'|')).forEach(k=>ok(counts[k]<=p.dailyCap,p.name+' cap'))});eq(L.courseDailyCap({difficulty:5,examDate:'2027-01-20'},'2026-12-24'),3);eq(L.courseDailyCap({difficulty:2,examDate:'2026-12-27'},'2026-12-24'),3);eq(L.courseDailyCap({difficulty:2,examDate:'2027-01-20'},'2026-12-24'),1)});
+t('NGN100 truthful partial not fake offline',()=>{const b=structuredClone(base);b.dataBudgetNaira=100;const r=L.plan(b);eq(r.receipt.onlineSessions,1);ok(r.receipt.partial);ok(r.receipt.coverage<100,'coverage '+r.receipt.coverage);eq(r.receipt.onlineShortfall,r.receipt.onlineRequired-1);ok(r.advice.join(' ').includes('Partial plan'));ok(r.perCourse.some(p=>p.risk==='At risk'))});
+t('sample budget still full coverage',()=>{const r=L.plan(structuredClone(base));eq(r.receipt.coverage,100);eq(r.receipt.onlineShortfall,0)});
+t('offline pack actual full schedule',()=>{const r=L.plan(structuredClone(base));const txt=L.offlinePackText(r);eq(txt.split('\n').filter(x=>x.startsWith('Day ')).length,r.schedule.length);eq(r.offlinePack.reduce((a,p)=>a+p.sessions.length,0),r.schedule.length);ok(txt.includes('Full actual schedule'))});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

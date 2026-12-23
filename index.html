@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LightLedger. Study plans that respect light and data money.</title>
 <meta name="description" content="A study agent for Nigerian students. It plans revision around hostel power windows and a real data budget, then prints a costed receipt.">
-<link rel="stylesheet" href="styles.css?v=20261223-mobile3d">
+<link rel="stylesheet" href="styles.css?v=20261223-devicemotion">
 <style id="critical-mobile-fix">
 .skip{position:fixed!important;left:12px;top:12px;z-index:999;transform:translateY(-200%);opacity:0;pointer-events:none;background:#5b2ee5;color:#fff;padding:10px 16px;border-radius:8px}
 .skip:focus{transform:none;opacity:1;pointer-events:auto}
@@ -25,7 +25,7 @@ svg{max-width:100%;height:auto}
     <span class="wordmark">Light<strong>Ledger</strong></span>
   </a>
   <nav class="desk-nav" aria-label="Main">
-    <a href="#planner">Planner</a><a href="#receipt">Receipt</a><a href="#pack">Offline pack</a><a href="#proof">Proof</a>
+    <a href="#planner">Planner</a><a href="#today">Today</a><a href="#receipt">Receipt</a><a href="#pack">Offline pack</a><a href="#proof">Proof</a>
   </nav>
   <div class="top-actions">
     <a class="login-link" href="#proof">How it works</a>
@@ -37,6 +37,7 @@ svg{max-width:100%;height:auto}
 </header>
 <nav id="menu" class="menu" hidden aria-label="Menu">
   <a href="#planner">Planner <span aria-hidden="true">&#8594;</span></a>
+  <a href="#today">Today, next 3 <span aria-hidden="true">&#8594;</span></a>
   <a href="#receipt">Receipt <span aria-hidden="true">&#8594;</span></a>
   <a href="#pack">Offline pack <span aria-hidden="true">&#8594;</span></a>
   <a href="#proof">Proof <span aria-hidden="true">&#8594;</span></a>
@@ -133,10 +134,31 @@ svg{max-width:100%;height:auto}
         <label>Data budget for the plan, naira <input type="number" id="budget" min="0" value="1500"></label>
         <label>Your data price per GB, naira <input type="number" id="priceGb" min="1" value="350"></label>
         <label>Study day, wake hour <input type="number" id="wake" min="0" max="23" value="6"> sleep hour <input type="number" id="sleep" min="1" max="24" value="23"></label>
+        <label>Session length preset
+          <select id="sessionPreset">
+            <option value="25">25 minutes, light day</option>
+            <option value="50" selected>50 minutes, standard</option>
+            <option value="75">75 minutes, deep block</option>
+          </select></label>
+        <label>Online data use preset
+          <select id="dataPreset">
+            <option value="60">Light, 60 MB per hour, slides and chat</option>
+            <option value="180" selected>Standard, 180 MB per hour, video plus slides</option>
+            <option value="350">Video heavy, 350 MB per hour, HD lectures</option>
+          </select></label>
+        <label>Daily cap, sessions per day max <input type="number" id="dailyCap" min="1" max="12" value="6"></label>
+        <label>Reserve held back, percent of budget and expected light <input type="number" id="reserve" min="0" max="50" value="15"></label>
+        <div id="mathBox" class="math-box" aria-live="polite"></div>
         <button class="btn primary wide" id="buildBtn" type="button">Build plan and print receipt</button>
         <p id="errors" class="errors" role="alert"></p>
       </div>
     </div>
+  </section>
+
+  <section id="today" class="panel reveal today-panel">
+    <h2>Today, next 3</h2>
+    <p class="sub">Start here. Sessions are spread under your daily cap, so day one is not a punishment.</p>
+    <div id="todayNext" class="today-grid"></div>
   </section>
 
   <section id="receipt" class="panel reveal">
@@ -150,6 +172,8 @@ svg{max-width:100%;height:auto}
       <button class="btn ghost" id="shareBtn" type="button">Share receipt</button>
       <p id="shareStatus" class="import-status" role="status" aria-live="polite"></p>
     </div>
+    <h3>What if light or money changes</h3>
+    <div id="sensitivity"></div>
     <h3>First days schedule</h3>
     <div id="schedule" class="schedule"></div>
   </section>
@@ -159,6 +183,25 @@ svg{max-width:100%;height:auto}
     <p class="sub">Download these inside the first powered window. After that, no light and no data can stop the plan.</p>
     <div id="packBox"></div>
     <div class="row-btns"><button class="btn primary" id="packDownloadBtn" type="button">Download offline pack (.txt)</button></div>
+    <div class="prompt-box">
+      <h3>Optional AI prompt, generated offline</h3>
+      <p class="sub">Honest note: LightLedger calls no AI model here. This writes a ready prompt on your phone, from your plan. Paste it into any AI tutor you already use, with your own notes, or skip it and read offline.</p>
+      <div class="prompt-controls">
+        <label>Course <select id="promptCourse"></select></label>
+        <label>Mode
+          <select id="promptMode">
+            <option value="explain">Explain my notes</option>
+            <option value="quiz">Quiz me</option>
+            <option value="past">Past question style</option>
+          </select></label>
+      </div>
+      <label for="promptText">Your prompt</label>
+      <textarea id="promptText" rows="8" readonly></textarea>
+      <div class="row-btns">
+        <button class="btn ghost" id="copyPromptBtn" type="button">Copy prompt</button>
+        <p id="promptStatus" class="import-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
   </section>
 
   <section id="proof" class="panel reveal">
@@ -167,12 +210,14 @@ svg{max-width:100%;height:auto}
       <div><h3>Implemented and tested</h3><ul>
         <li>Deterministic planner in core.js, automated tests passing (count in README).</li>
         <li>Course CSV import with line errors, exam countdown risk, offline pack text download, share receipt.</li>
+        <li>Daily cap spread with no day one bunching, reliability expected minutes with reserve, session and data presets with visible maths, budget sensitivity, today next 3.</li>
+        <li>Optional AI prompt generator that runs offline and calls no model.</li>
         <li>Power window model, data budget cap, course risk labels.</li>
         <li>Receipt with stable fingerprint, WhatsApp summary, JSON export.</li>
         <li>Works fully offline after first load. No account, no server.</li></ul></div>
       <div><h3>Sample or estimated</h3><ul>
         <li>Unilorin sample courses are illustrative, not a real timetable.</li>
-        <li>Data use estimate is 180 MB per online hour, labelled in the receipt.</li>
+        <li>Data use presets are 60, 180 or 350 MB per online hour, labelled in the receipt maths.</li>
         <li>Light reliability is student reported, not measured from the grid.</li></ul></div>
       <div><h3>Not yet implemented</h3><ul>
         <li>Live AI tutor chat and past question generation.</li>
@@ -185,6 +230,6 @@ svg{max-width:100%;height:auto}
 <footer><p>LightLedger. Built for SLAY HACKS by a University of Ilorin student. Sample plan only, check your real exam dates.</p></footer>
 <script src="core.js"></script>
 <script src="app.js"></script>
-<script src="motion.js"></script>
+<script src="motion.js?v=20261223-devicemotion"></script>
 </body>
 </html>

@@ -47,12 +47,17 @@
       wakeHour: Number($('wake').value), sleepHour: Number($('sleep').value),
       classHours: [9, 10, 11, 14],
       powerWindows: [{ start: Number($('powerStart').value), end: Number($('powerEnd').value), reliability: Number($('powerRel').value) / 100 }],
-      dataBudgetNaira: Number($('budget').value), dataPricePerGb: Number($('priceGb').value)
+      dataBudgetNaira: Number($('budget').value), dataPricePerGb: Number($('priceGb').value),
+      sessionMinutes: Number($('sessionPreset').value),
+      dataMbPerHour: Number($('dataPreset').value),
+      dailyCap: Number($('dailyCap').value),
+      reservePercent: Number($('reserve').value)
     };
   }
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clock(s){var m=s.startMinute==null?s.hour*60:s.startMinute;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
   function money(n) { return 'NGN ' + Number(n).toLocaleString('en-NG'); }
 
   function render(r) {
@@ -60,8 +65,9 @@
     if (!r.ok) { $('errors').textContent = r.errors.join('\n'); return; }
     $('errors').textContent = '';
     var x = r.receipt;
+    $('budget').value=x.budgetNaira; $('heroBudget').value=x.budgetNaira;
     $('heroCards').innerHTML =
-      '<div class="stat hot"><b>' + x.coverage + '%</b><span>topic coverage planned</span></div>' +
+       '<div class="stat hot"><b>' + x.coverage + '%</b><span>' + (x.partial ? 'partial coverage, '+x.onlineShortfall+' required online sessions missing' : 'topic coverage planned') + '</span></div>' +
       '<div class="stat"><b>' + x.studyHours + ' hrs</b><span>' + x.sessions + ' focused sessions</span></div>' +
       '<div class="stat"><b>' + money(x.dataCostNaira) + '</b><span>data cost, budget ' + money(x.budgetNaira) + '</span></div>' +
       '<div class="stat"><b>' + x.poweredHoursPerDay + ' hrs</b><span>powered window per day</span></div>';
@@ -70,23 +76,56 @@
       '<div class="rrow"><span>Sessions planned</span><span>' + x.sessions + ' of ' + x.needed + ' needed</span></div>' +
       '<div class="rrow"><span>Online, light on</span><span>' + x.onlineSessions + ' sessions</span></div>' +
       '<div class="rrow"><span>Offline, no data</span><span>' + x.offlineSessions + ' sessions</span></div>' +
-      '<div class="rrow"><span>Data estimate</span><span>' + x.dataMb + ' MB at 180 MB per online hour</span></div>' +
+      '<div class="rrow"><span>Data estimate</span><span>' + x.dataMb + ' MB at ' + x.dataMbPerHour + ' MB per online hour</span></div>' +
+      '<div class="rrow"><span>Daily cap</span><span>max ' + x.dailyCap + ' a day, busiest day ' + x.maxSessionsInOneDay + ', spread over ' + x.daysUsed + ' days</span></div>' +
+      '<div class="rrow"><span>Expected light</span><span>' + x.expectedPoweredMinutesPerDay + ' min a day, plan uses ' + x.plannedPoweredMinutesPerDay + ', reserve ' + x.reservePoweredMinutesPerDay + ' min</span></div>' +
+      '<div class="rrow"><span>Reserve held</span><span>' + money(x.reserveBudgetNaira) + ' of budget (' + x.reservePercent + '%), spendable ' + money(x.spendableBudgetNaira) + '</span></div>' +
       '<div class="rrow"><span>Data cost</span><b>' + money(x.dataCostNaira) + '</b></div>' +
+      '<div class="rrow"><span>Required online</span><span>'+x.onlineSessions+' of '+x.onlineRequired+' required'+(x.onlineShortfall?', '+x.onlineShortfall+' missing, partial plan':'')+'</span></div>'+
       '<div class="rrow"><span>Budget left</span><span>' + money(x.budgetLeftNaira) + '</span></div>';
     var rows = r.perCourse.map(function (p) {
       var cls = p.risk === 'At risk' ? 'pill risk' : (p.risk === 'Tight' ? 'pill tight' : 'pill');
-      return '<tr><td><b>' + p.name + '</b></td><td>' + p.daysLeft + ' days</td><td>' + p.planned + '/' + p.needed +
+      return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + p.daysLeft + ' days</td><td>' + p.planned + '/' + p.needed +
         '</td><td>' + p.online + ' online, ' + p.offline + ' offline</td><td>' + p.coverage + '%</td><td><span class="' + cls + '">' + p.risk + '</span></td></tr>';
     }).join('');
     $('courseTable').innerHTML = '<table><thead><tr><th>Course</th><th>Exam in</th><th scope="col">Sessions</th><th scope="col">Split</th><th scope="col">Coverage</th><th scope="col">Risk</th></tr></thead><tbody>' + rows + '</tbody></table>';
     $('advice').textContent = r.advice.join(' ');
     $('schedule').innerHTML = r.schedule.slice(0, 12).map(function (s) {
-      return '<div class="slot ' + s.kind + '"><b>Day ' + (s.day + 1) + ', ' + String(s.hour).padStart(2, '0') + ':00, ' + esc(s.course) + '</b>' +
+      return '<div class="slot ' + s.kind + '"><b>Day ' + (s.day + 1) + ', ' + clock(s) + ', ' + esc(s.course) + '</b>' +
         '<span>' + (s.kind === 'online' ? 'Light likely, ' + s.power + '% chance. ' : 'Offline block. ') + s.task + '</span></div>';
     }).join('');
     $('packBox').innerHTML = r.offlinePack.map(function (p) {
       return '<div class="pack-item"><b>' + esc(p.course) + '</b><ul>' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
+    var m = r.math;
+    $('mathBox').innerHTML = '<b>The maths, visible</b><br>' +
+      m.sessionMinutes + ' min session at ' + m.dataMbPerHour + ' MB per hour = ' + m.mbPerSession +
+      ' MB per online session, about ' + money(m.costPerOnlineSession) + ' each.<br>' +
+      'Budget ' + money(x.budgetNaira) + ' minus ' + x.reservePercent + '% reserve (' +
+      money(m.reserveBudgetNaira) + ') leaves ' + money(m.spendableBudgetNaira) +
+      ' spendable, so up to ' + m.onlineCapByBudget + ' online sessions by money.<br>' +
+      'Expected light ' + m.expectedPoweredMinutesPerDay + ' min a day, reserve leaves ' +
+      m.plannedPoweredMinutesPerDay + ' planned min a day, up to ' + m.onlineCapByPower +
+      ' online sessions by light. Plan uses the lower cap: ' + m.onlineCapEffective + '.';
+    $('todayNext').innerHTML = r.todayNext.length ? r.todayNext.map(function (s, i) {
+      return '<div class="today-card ' + s.kind + '"><span class="today-num">' + (i + 1) + '</span>' +
+        '<b>' + clock(s) + ', ' + esc(s.course) + '</b>' +
+        '<span>' + s.minutes + ' min, ' + (s.kind === 'online' ? 'light likely ' + s.power + '%' : 'offline, no data') +
+        '. ' + esc(s.task) + '</span></div>';
+    }).join('') : '<p class="sub">No session today. Check your wake hours and daily cap.</p>';
+    $('sensitivity').innerHTML = '<table><caption class="sr">Sensitivity of online sessions to light reliability and budget</caption>' +
+      '<thead><tr><th scope="col">Scenario</th><th scope="col">Expected light min a day</th>' +
+      '<th scope="col">Online cap</th><th scope="col">Online cost</th></tr></thead><tbody>' +
+      r.sensitivity.map(function (row) {
+        return '<tr><td>' + esc(row.label) + '</td><td>' + row.expectedMin + '</td><td>' +
+          row.onlineCap + '</td><td>' + money(row.onlineCostNaira) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    var pc = $('promptCourse'), keep = pc.value;
+    pc.innerHTML = r.perCourse.map(function (p) {
+      return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>';
+    }).join('');
+    if (keep) pc.value = keep;
+    refreshPrompt();
     try { localStorage.setItem('lightledger-last', JSON.stringify(x)); } catch (e) {}
     renderDash(r);
   }
@@ -112,11 +151,11 @@
     }).join('');
     var firstOnline = r.schedule.filter(function (s) { return s.kind === 'online'; })[0];
     $('phoneBig').textContent = firstOnline
-      ? firstOnline.course + ', ' + String(firstOnline.hour).padStart(2, '0') + ':00' : 'Offline only';
+      ? firstOnline.course + ', ' + clock(firstOnline) : 'Offline only';
     $('phoneSub').textContent = x.onlineSessions + ' online sessions, ' + x.offlineSessions + ' offline. Download first.';
     $('phoneBar').style.width = x.coverage + '%';
     $('phoneFoot').textContent = 'Receipt ' + x.hash + ' ready';
-    $('floatCard').textContent = 'Offline pack: ' + r.offlinePack.length + ' courses ready';
+    $('floatCard').textContent = 'Offline pack: ' + r.schedule.length + ' actual sessions, ' + r.offlinePack.length + ' courses';
   }
 
   function build() { render(window.LightLedger.plan(readInput())); }
@@ -190,6 +229,25 @@
       $('shareStatus').textContent = 'Share not available here, receipt copied instead.';
     }
   });
+
+  function refreshPrompt() {
+    if (!last || !last.ok) return;
+    $('promptText').value = window.LightLedger.generatePrompt(
+      last, $('promptCourse').value, $('promptMode').value);
+  }
+  $('promptCourse').addEventListener('change', refreshPrompt);
+  $('promptMode').addEventListener('change', refreshPrompt);
+  $('copyPromptBtn').addEventListener('click', function () {
+    var text = $('promptText').value;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () {
+        $('promptStatus').textContent = 'Prompt copied. Paste it into your AI tutor with your notes.';
+      }).catch(function () { $('promptStatus').textContent = 'Copy failed, select the text manually.'; });
+    } else { $('promptText').select(); $('promptStatus').textContent = 'Select and copy the prompt text.'; }
+  });
+  $('heroBudget').addEventListener('change',function(){$('budget').value=this.value;build();});
+  ['sessionPreset', 'dataPreset', 'dailyCap', 'reserve', 'powerRel', 'budget', 'priceGb']
+    .forEach(function (id) { $(id).addEventListener('change', build); });
 
   var burger = $('burger'), menu = $('menu');
   function setMenu(open) {
