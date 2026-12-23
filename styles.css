@@ -252,3 +252,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .count-high{color:var(--warn);font-weight:700}
 .count-medium{color:var(--violet);font-weight:600}
 .count-low{color:var(--good);font-weight:600}
+
+/* Mobile 3D guarantee */
+svg{max-width:100%}
+@media(max-width:900px){
+ .hero-visual{min-height:360px!important;margin-top:18px}
+ .tilt-stage{transform:perspective(900px) rotateX(4deg) rotateY(-5deg);transform-style:preserve-3d}
+ .laptop{margin-left:18%;transform:translateZ(24px)}
+ .phone{transform:translateZ(58px)}
+ .chip-book{left:2px;top:8%}.chip-check{right:8%;bottom:2px}.chip-bolt{left:52%;top:-12px}.chip-wifi{right:0;top:38%}
+ .glow-orb{width:260px;height:260px;right:8%}
+}
+html,body{overflow-x:clip}
+@media(max-width:900px){
+ .hero{display:flex;flex-direction:column;gap:0}
+ .hero-copy{display:contents}
+ .eyebrow{order:1}.hero h1{order:2}.lede{order:3}.tour-link{order:4}
+ .hero-visual{order:5;width:100%;min-height:380px!important;margin:22px 0 8px}
+ .hero-form{order:6;width:100%}.fineprint{order:7}.hero-stats{order:8;width:100%}
+}
+@media(max-width:900px){.laptop{margin-left:13%}.dash-main{padding:16px 14px}.dash-card{padding:8px}.dash-card b{font-size:15px}.phone{width:136px;padding:14px 13px}.phone-big{font-size:19px}}
