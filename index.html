@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightLedger. Study plans that respect light and data money.</title>
+<meta name="description" content="A study agent for Nigerian students. It plans revision around hostel power windows and a real data budget, then prints a costed receipt.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="LightLedger home">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><defs><linearGradient id="llg" x1="4" y1="3" x2="32" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#3b149e"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#llg)"/><path d="M12.2 8.5v16.2h12.3v3.8H8.4v-20h3.8Z" fill="#fff"/><path d="M25.8 5.8 19.4 15h3.1l-2.7 7.6 7.9-10.3h-3.3l1.4-6.5Z" fill="#ffc24b"/></svg></span>
+    <span class="wordmark">Light<strong>Ledger</strong></span>
+  </a>
+  <nav class="desk-nav" aria-label="Main">
+    <a href="#planner">Planner</a><a href="#receipt">Receipt</a><a href="#pack">Offline pack</a><a href="#proof">Proof</a>
+  </nav>
+  <div class="top-actions">
+    <a class="login-link" href="#proof">How it works</a>
+    <a class="btn primary small" href="#planner">Build my plan</a>
+  </div>
+  <button id="burger" class="burger" aria-expanded="false" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<nav id="menu" class="menu" hidden aria-label="Menu">
+  <a href="#planner">Planner <span aria-hidden="true">&#8594;</span></a>
+  <a href="#receipt">Receipt <span aria-hidden="true">&#8594;</span></a>
+  <a href="#pack">Offline pack <span aria-hidden="true">&#8594;</span></a>
+  <a href="#proof">Proof <span aria-hidden="true">&#8594;</span></a>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">For students reading by hostel light</p>
+      <h1>Your timetable assumes <span class="violet">light</span>.<br>Your hostel <span class="violet">does not</span>.</h1>
+      <p class="lede">LightLedger puts download heavy work inside your powered hours, offline recall in the dark hours, and keeps the whole plan inside your data budget. Then it prints a receipt, so you see exactly what the plan costs.</p>
+      <a class="tour-link" href="#receipt">See a sample receipt <span aria-hidden="true">&#8594;</span></a>
+      <form class="hero-form" id="heroForm">
+        <label class="sr" for="heroBudget">Your data budget in naira</label>
+        <input id="heroBudget" type="number" min="0" value="1500" placeholder="Data budget, naira">
+        <button class="btn primary" type="submit">Build my plan</button>
+      </form>
+      <p class="fineprint">Free, no account, works offline after first load. Sample Unilorin plan loads below so you can test in one tap.</p>
+      <div class="hero-stats" id="heroCards" aria-live="polite"></div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="laptop">
+        <div class="laptop-screen">
+          <div class="dash-side">
+            <span class="dash-logo" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><defs><linearGradient id="llg2" x1="4" y1="3" x2="32" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#3b149e"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#llg2)"/><path d="M12.2 8.5v16.2h12.3v3.8H8.4v-20h3.8Z" fill="#fff"/><path d="M25.8 5.8 19.4 15h3.1l-2.7 7.6 7.9-10.3h-3.3l1.4-6.5Z" fill="#ffc24b"/></svg></span>
+            <span class="dash-item active"></span><span class="dash-item"></span>
+            <span class="dash-item"></span><span class="dash-item"></span>
+            <span class="dash-item short"></span>
+          </div>
+          <div class="dash-main">
+            <div class="dash-head"><b>Plan receipt</b><span class="dash-hash" id="dashHash">--------</span></div>
+            <div class="dash-cards">
+              <div class="dash-card"><span>Coverage</span><b id="dashCoverage">-</b></div>
+              <div class="dash-card"><span>Data cost</span><b id="dashCost">-</b></div>
+              <div class="dash-card"><span>Budget left</span><b id="dashLeft">-</b></div>
+            </div>
+            <div class="dash-chart" id="dashChart"></div>
+            <div class="dash-rows" id="dashRows"></div>
+          </div>
+        </div>
+        <div class="laptop-base"></div>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <p class="phone-title">Tonight, light on</p>
+        <p class="phone-big" id="phoneBig">-</p>
+        <p class="phone-sub" id="phoneSub">Download first, read offline later.</p>
+        <div class="phone-bar"><span id="phoneBar"></span></div>
+        <p class="phone-foot" id="phoneFoot">Receipt ready</p>
+      </div>
+      <div class="float-card" id="floatCard">Offline pack ready</div>
+    </div>
+  </section>
+
+  <section class="trust-row" aria-label="How LightLedger works">
+    <span>Power window model</span><span>Hard data budget cap</span>
+    <span>Course risk labels</span><span>Costed receipt</span><span>Offline pack</span>
+  </section>
+
+  <section id="planner" class="panel">
+    <h2>Planner</h2>
+    <p class="sub">Sample data is loaded so judges can test in one tap. Change anything and rebuild.</p>
+    <div class="grid2">
+      <div>
+        <h3>Your courses</h3>
+        <div id="courseRows"></div>
+        <button class="btn small ghost" id="addCourse" type="button">Add course</button>
+      </div>
+      <div>
+        <h3>Light and money</h3>
+        <label>Evening light from <input type="number" id="powerStart" min="0" max="23" value="19"> to <input type="number" id="powerEnd" min="0" max="23" value="23"></label>
+        <label>How reliable is that light, percent <input type="number" id="powerRel" min="0" max="100" value="80"></label>
+        <label>Data budget for the plan, naira <input type="number" id="budget" min="0" value="1500"></label>
+        <label>Your data price per GB, naira <input type="number" id="priceGb" min="1" value="350"></label>
+        <label>Study day, wake hour <input type="number" id="wake" min="0" max="23" value="6"> sleep hour <input type="number" id="sleep" min="1" max="24" value="23"></label>
+        <button class="btn primary wide" id="buildBtn" type="button">Build plan and print receipt</button>
+        <p id="errors" class="errors" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="receipt" class="panel">
+    <h2>Plan receipt</h2>
+    <div id="receiptBox" class="receipt"></div>
+    <div id="courseTable"></div>
+    <div id="advice" class="advice"></div>
+    <div class="row-btns">
+      <button class="btn ghost" id="copyBtn" type="button">Copy WhatsApp summary</button>
+      <button class="btn ghost" id="exportBtn" type="button">Export plan JSON</button>
+    </div>
+    <h3>First days schedule</h3>
+    <div id="schedule" class="schedule"></div>
+  </section>
+
+  <section id="pack" class="panel">
+    <h2>Offline pack</h2>
+    <p class="sub">Download these inside the first powered window. After that, no light and no data can stop the plan.</p>
+    <div id="packBox"></div>
+  </section>
+
+  <section id="proof" class="panel">
+    <h2>Proof, honestly</h2>
+    <div class="proof-grid">
+      <div><h3>Implemented and tested</h3><ul>
+        <li>Deterministic planner in core.js, 18 automated tests passing.</li>
+        <li>Power window model, data budget cap, course risk labels.</li>
+        <li>Receipt with stable fingerprint, WhatsApp summary, JSON export.</li>
+        <li>Works fully offline after first load. No account, no server.</li></ul></div>
+      <div><h3>Sample or estimated</h3><ul>
+        <li>Unilorin sample courses are illustrative, not a real timetable.</li>
+        <li>Data use estimate is 180 MB per online hour, labelled in the receipt.</li>
+        <li>Light reliability is student reported, not measured from the grid.</li></ul></div>
+      <div><h3>Not yet implemented</h3><ul>
+        <li>Live AI tutor chat and past question generation.</li>
+        <li>Automatic NEPA schedule feed per hostel area.</li>
+        <li>Reminders by WhatsApp and class timetable import.</li></ul></div>
+    </div>
+    <p class="sub">Responsible AI note: the planner is a transparent rule based agent. Every allocation can be traced to difficulty, exam distance, light probability and budget. No marks are promised, and no model output is faked.</p>
+  </section>
+</main>
+<footer><p>LightLedger. Built for SLAY HACKS by a University of Ilorin student. Sample plan only, check your real exam dates.</p></footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
