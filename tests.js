@@ -177,5 +177,61 @@ t('NGN100 truthful partial not fake offline',()=>{const b=structuredClone(base);
 t('sample budget still full coverage',()=>{const r=L.plan(structuredClone(base));eq(r.receipt.coverage,100);eq(r.receipt.onlineShortfall,0)});
 t('offline pack actual full schedule',()=>{const r=L.plan(structuredClone(base));const txt=L.offlinePackText(r);eq(txt.split('\n').filter(x=>x.startsWith('Day ')).length,r.schedule.length);eq(r.offlinePack.reduce((a,p)=>a+p.sessions.length,0),r.schedule.length);ok(txt.includes('Full actual schedule'))});
 
+/* Review fix surfaces: static wiring checks, behaviour is browser tested. */
+const fs = require('fs');
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const appJs = fs.readFileSync(__dirname + '/app.js', 'utf8');
+const fixCss = fs.readFileSync(__dirname + '/reviewfix.css', 'utf8');
+t('proof strip wired to live planner state', () => {
+  ['proofSessions','proofLight','proofBudget','proofExam','planSourceBadge'].forEach(id => ok(html.includes('id="' + id + '"'), id));
+  ok(appJs.includes('renderProof(r, lastInput)'));
+  ok(appJs.includes('nearest.daysLeft'));
+});
+t('offline persistence restores planner inputs', () => {
+  ok(appJs.includes("localStorage.setItem(SAVE_KEY"));
+  ok(appJs.includes('restoreState()'));
+  ok(appJs.includes('applyInput(saved.input)'));
+  ok(html.includes('resetSampleBtn'));
+});
+t('export and share plan text and JSON', () => {
+  ['copyPlanTextBtn','downloadPlanTextBtn','exportBtn','shareBtn'].forEach(id => ok(html.includes('id="' + id + '"'), id));
+  ok(appJs.includes('function planText()'));
+  ok(appJs.includes("kind: 'lightledger-plan'"));
+});
+t('honest limits and rubric mapping present, sample labelled', () => {
+  ok(html.includes('Honest limits and rubric mapping'));
+  ok(html.includes('not a claim about official scoring weights'));
+  ok(html.includes('Sample Unilorin courses are illustrative'));
+  ok(html.includes('plannerSummary'));
+});
+t('spring menu motion respects reduced motion, no em dash in changed surfaces', () => {
+  ok(appJs.includes('SPRING'));
+  ok(appJs.includes('reducedMotion()'));
+  ok(fixCss.includes('prefers-reduced-motion'));
+  ok(!html.includes('\u2014') && !appJs.includes('\u2014') && !fixCss.includes('\u2014'));
+  ok(!/email/i.test(html));
+});
+
+
+t('mobile course cards: labels, split chips, risk badge', () => {
+  ok(appJs.includes('stack-table course-table'));
+  ok(appJs.includes('data-label="Split"') && appJs.includes('split-chip online'));
+  ok(appJs.includes('data-label="Risk"'));
+  ok(fixCss.includes('table.stack-table tr{display:block'));
+  ok(fixCss.includes('.pill{white-space:nowrap}'));
+});
+
+t('verdict, today mini and live bento wired to planner state', () => {
+  ['verdictLine','todayMini','bentoSplit','bentoToday','bentoReceipt','bentoRescue','bentoPack'].forEach(id => ok(html.includes('id="' + id + '"'), id));
+  ok(appJs.includes('Verdict: partial plan') && appJs.includes('Verdict: plan fits'));
+  ok(html.includes('Every feature reads the same live plan'));
+});
+t('risk rescue, what-if controls and plain formulas', () => {
+  ok(html.includes('rescueBox') && appJs.includes('close the'));
+  ['whatifBudgetBtn','whatifLightBtn','whatifDataBtn'].forEach(id => ok(html.includes('id="' + id + '"'), id));
+  ok(html.includes('Expected light minutes a day = light window minutes'));
+  ok(html.includes('capped by the lower of the money cap and the light cap'));
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -41,9 +41,9 @@ Run the tests with Node:
 
     node tests.js
 
-40 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
+54 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
 power mode, invalid inputs, urgency weighting, overnight power windows,
-receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator and the WhatsApp summary.
+receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator, the WhatsApp summary, and the review fix surfaces (proof strip, persistence, export, limits, spring menu).
 
 ## Honest proof
 
@@ -53,14 +53,14 @@ daily cap spread, session and data presets with visible maths, budget
 sensitivity, today next 3, risk labels, exam countdown risk, course CSV
 import with line errors, receipt fingerprint, offline pack text
 download, share receipt, exports, optional AI prompt generator that
-runs offline and calls no model, skip link and focus states.
+runs offline and calls no model, skip link and focus states, live proof strip in the first screen (sessions, light window and reliability, data budget left, nearest exam countdown from planner state), planner inputs saved in localStorage on the device and restored after refresh, copy and download plan text, download plan JSON, share plan, honest limits and rubric mapping section, spring menu that closes then lands and stays closed.
 
 Sample or estimated: the Unilorin courses are illustrative. Data use
 presets are 60, 180 or 350 MB per online hour and labelled in the receipt maths.
 Light reliability is student reported, not measured from the grid.
 
 Not yet implemented: live AI tutor chat, automatic power schedule feed
-per hostel, WhatsApp reminders, automatic timetable sync.
+per hostel, WhatsApp reminders, automatic timetable sync, account or cloud sync. Saved inputs live only in this browser on this device.
 
 Responsible AI: the agent is transparent and rule based. Every
 allocation traces back to difficulty, exam distance, light probability

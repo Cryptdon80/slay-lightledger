@@ -1,0 +1,163 @@
+/* Review fixes: live proof strip, spring menu, planner summary, limits.
+   Identity unchanged: white ledger, violet, device motion untouched. */
+section[id]{scroll-margin-top:86px}
+
+/* Proof strip: live planner state, first screen on mobile */
+.proof-strip{margin:18px 0 4px;border:1px solid #ddd0ff;border-radius:16px;
+  background:linear-gradient(180deg,#fbfaff,#fff);padding:13px 14px 11px;
+  box-shadow:0 14px 34px rgba(59,20,158,.09)}
+.proof-strip-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--violet)}
+.source-badge{letter-spacing:0;text-transform:none;font-size:12px;font-weight:700;color:#4822bd;
+  background:#f1ebff;border:1px solid #ddd0ff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.proof-strip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px}
+.proof-tile{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 11px;min-width:0}
+.proof-tile b{display:block;font-size:17px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proof-tile span{display:block;color:var(--muted);font-size:11.5px;line-height:1.35;margin-top:2px}
+.proof-strip-note{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+
+/* Planner light and money summary, visible before the fields */
+.planner-summary{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.planner-summary .chip{border:1px solid #ddd0ff;background:#fbfaff;border-radius:999px;
+  padding:7px 13px;font-size:13.5px;font-weight:600;color:#2a1a5e}
+.planner-summary .chip b{color:var(--violet)}
+.persist-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 2px}
+.persist-row p{margin:0;color:var(--muted);font-size:13.5px}
+
+/* Menu: fixed panel over the current screen, spring shared element motion.
+   The panel grows from the burger corner; links stagger in. JS drives the
+   spring with WAAPI, this sets origin and resting state. */
+.menu{position:fixed;top:71px;left:12px;right:12px;z-index:70;border:1px solid #ddd0ff;
+  border-radius:18px;box-shadow:0 30px 70px rgba(46,22,120,.22),0 6px 18px rgba(46,22,120,.12);
+  padding:10px 20px 14px;transform-origin:calc(100% - 30px) -12px;will-change:transform,opacity}
+.menu[hidden]{display:none}
+.burger{transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .2s,background .2s}
+.burger.open{transform:scale(1.06) rotate(90deg);border-color:#c9b8ff;background:#f1ebff}
+.burger span{transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+
+/* Honest limits and rubric mapping */
+.rubric-wrap{overflow-x:auto;margin:16px 0 8px}
+.rubric-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+.rubric-table th{text-align:left;color:var(--violet);font-size:12.5px;letter-spacing:.05em;
+  text-transform:uppercase;padding:10px 12px;border-bottom:2px solid #ddd0ff}
+.rubric-table td{vertical-align:top;padding:12px;border-bottom:1px solid var(--line);color:#37324d;line-height:1.5}
+.rubric-table td:first-child{white-space:nowrap;color:var(--ink)}
+.limits-list{padding-left:20px;color:var(--muted);line-height:1.65}
+
+@media(max-width:900px){
+  /* Proof strip right after the lede, inside the first screen.
+     Device motion keeps its place below it. */
+  .eyebrow{order:1}.hero h1{order:2}.lede{order:3}
+  .proof-strip{order:4;width:100%}
+  .tour-link{order:5}
+  .hero-visual{order:6}
+  .hero-form{order:7}.fineprint{order:8}.hero-stats{order:9}
+  .proof-strip-grid{grid-template-columns:repeat(2,1fr)}
+  .proof-tile b{font-size:16px}
+  .lede{margin:14px 0 4px}
+  .hero{padding-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu,.burger,.burger span{transition:none!important;animation:none!important}
+  .burger.open{transform:none}
+}
+
+/* Mobile course table: stacked cards, nothing cut off.
+   Desktop keeps the table. On phones each course becomes one card with
+   labelled rows, split as one-line chips, risk badge fully visible. */
+.split-chips{display:inline-flex;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.split-chip{border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.split-chip.online{background:#f1ebff;color:#4822bd}
+.split-chip.offline{background:#fff4d6;color:#8a5a00}
+.pill{white-space:nowrap}
+@media(max-width:720px){
+  #courseTable,#sensitivity{overflow:visible}
+  table.stack-table{display:block;width:100%;margin:16px 0}
+  table.stack-table thead{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  table.stack-table tbody{display:grid;gap:12px}
+  table.stack-table tr{display:block;border:1px solid #e4ddff;border-radius:16px;
+    background:linear-gradient(180deg,#fbfaff,#fff);padding:8px 16px 10px;
+    box-shadow:0 10px 26px rgba(59,20,158,.06)}
+  table.stack-table td{display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:8px 0;border-bottom:1px dashed var(--line);text-align:right;
+    font-size:14.5px;min-width:0}
+  table.stack-table td:last-child{border-bottom:0}
+  table.stack-table td::before{content:attr(data-label);color:var(--muted);
+    font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    text-align:left;flex:none}
+  table.stack-table td.course-cell{justify-content:flex-start;padding-top:12px}
+  table.stack-table td.course-cell::before{display:none}
+  table.stack-table td.course-cell b{font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+  table.stack-table .pill{flex:none;display:inline-block}
+  /* Rubric table also stacks, no sideways cut on phones */
+  .rubric-wrap{overflow:visible}
+  .rubric-table{min-width:0;display:block}
+  .rubric-table thead{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .rubric-table tbody{display:grid;gap:12px}
+  .rubric-table tr{display:block;border:1px solid #e4ddff;border-radius:16px;padding:12px 16px;background:#fbfaff}
+  .rubric-table td{display:block;border-bottom:1px dashed var(--line);padding:9px 0}
+  .rubric-table td:last-child{border-bottom:0}
+  .rubric-table td:first-child{white-space:normal;font-size:16px}
+}
+
+/* Bright professional finish: pure white surfaces, deeper muted text,
+   violet accents stay. Reveal panels settle fast and fully opaque. */
+:root{color-scheme:light}
+body{background:#fff}
+.panel{background:#fff}
+.lede,.sub{color:#45405e}
+.proof-strip{background:#fff;border-color:#c9b8ff}
+.proof-tile{background:#fff;border-color:#e2d9fb}
+.planner-summary .chip{background:#f6f2ff}
+.reveal{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* Feature depth: verdict, today mini, bento, rescue, what-if */
+.verdict-line{margin:11px 0 0;background:#f1ebff;border:1px solid #ddd0ff;border-radius:12px;
+  padding:10px 12px;font-weight:700;color:#2a1a5e;font-size:14px;line-height:1.45}
+.today-mini{display:grid;gap:6px;margin-top:10px}
+.today-mini-title{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--violet)}
+.today-mini-row{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:7px 11px;font-size:13.5px}
+.today-mini-row span{color:var(--muted);white-space:nowrap}
+.bento{max-width:1280px;margin:10px auto 0;padding:26px clamp(16px,4vw,56px) 6px}
+.bento-head h2{margin:0 0 16px;font-size:clamp(24px,3vw,34px)}
+.bento-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bento-card{display:flex;flex-direction:column;gap:7px;border:1px solid #e2d9fb;border-radius:18px;
+  background:#fff;padding:18px;color:var(--ink);text-decoration:none;box-shadow:0 12px 30px rgba(59,20,158,.06);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .2s}
+.bento-card:hover{transform:translateY(-4px);border-color:#c9b8ff}
+.bento-card.wide{grid-column:span 2;background:linear-gradient(135deg,#f6f2ff,#fff)}
+.bento-kicker{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--violet)}
+.bento-card b{font-size:19px;letter-spacing:-.02em}
+.bento-card span:last-child{color:#45405e;font-size:14px;line-height:1.5}
+.rescue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 6px}
+.rescue-card{border:1px solid #e4ddff;border-radius:16px;background:#fbfaff;padding:15px 17px}
+.rescue-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rescue-card p{color:#45405e;font-size:14px;line-height:1.55;margin:9px 0 0}
+.whatif-row .btn{flex:1 1 200px}
+@media(max-width:900px){
+  .bento-grid{grid-template-columns:1fr 1fr}
+  .bento-card.wide{grid-column:span 2}
+  .bento-card{padding:15px}
+  .bento-card b{font-size:17px}
+  /* Keep verdict and today mini inside the first screen reach */
+  .lede{font-size:16px;line-height:1.45}
+  .proof-tile{padding:9px 10px}
+  .proof-tile b{font-size:15.5px}
+  .proof-strip-note{display:none}
+}
+@media(max-width:520px){.bento-grid{grid-template-columns:1fr}.bento-card.wide{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){.bento-card{transition:none}.bento-card:hover{transform:none}}
+@media(max-width:900px){
+  .hero{padding-top:14px}
+  .eyebrow{margin-bottom:8px;font-size:12px}
+  .hero h1{font-size:33px;line-height:1.08}
+  .lede{margin:10px 0 2px}
+  .proof-strip{margin-top:12px;padding:11px 12px 10px}
+  .proof-strip-grid{margin-top:9px;gap:8px}
+  .verdict-line{margin-top:9px;padding:8px 11px;font-size:13px}
+  .today-mini{margin-top:8px;gap:5px}
+  .today-mini-row{padding:5px 10px;font-size:13px}
+}
