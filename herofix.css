@@ -1,0 +1,54 @@
+/* Hero containment fix, DoN IMG_1550: device stage must never cover
+   the Build my plan CTA on phones. Scroll parallax on the whole visual
+   dragged it down over the form; absolute phone, pill and chips also
+   overflowed the stage bottom and right edge. Mobile stage is now a
+   fixed-height contained box, CTA sits below it in normal flow. */
+@media(max-width:900px){
+  .hero-visual{
+    order:6;width:100%;height:420px;min-height:420px!important;
+    margin:18px 0 16px;padding:0;overflow:hidden;
+    border-radius:20px;isolation:isolate;
+    transform:none!important; /* kill scroll parallax overlap */
+  }
+  .tilt-stage{height:100%}
+  .orbit-ring.ring-a{width:300px;height:300px;right:-110px;top:-110px}
+  .glow-orb{width:240px;height:240px;right:0;top:0}
+  /* Laptop clear of the phone so course rows show full names */
+  .laptop{margin:20px 12px 0 140px}
+  .laptop-screen{min-height:252px}
+  .dash-side{display:none}
+  .dash-main{padding:14px 13px}
+  .dash-head b{font-size:14px}
+  .dash-cards{gap:6px}
+  .dash-card{padding:7px 7px}
+  .dash-card span{font-size:9px}
+  .dash-card b{font-size:13px}
+  .dash-chart{height:52px;margin:12px 0 4px}
+  .dash-row{font-size:11.5px;gap:8px;white-space:nowrap}
+  .dash-row span:first-child{overflow:visible}
+  /* Phone inside the stage, above the pill row */
+  .phone{left:10px;bottom:62px;width:124px;padding:14px 13px 13px}
+  .phone-big{font-size:17px}
+  .phone-sub{font-size:11.5px}
+  /* Offline pill wraps inside the stage, full width row at its base */
+  .float-card{
+    left:10px;right:10px;bottom:16px;max-width:calc(100% - 20px);
+    white-space:normal;text-align:center;font-size:12px;
+    padding:9px 12px;line-height:1.35;
+  }
+  /* Dancing icons stay inside bounds, clear of the CTA below */
+  .chip-book{left:16px;top:28px}
+  .chip-bolt{left:33%;top:28px}
+  .chip-wifi{right:26px;top:128px}
+  .chip-check{right:26px;bottom:66px}
+  /* CTA fully visible and tappable below the stage */
+  .hero-form{order:7;position:relative;z-index:2;margin-top:0;width:100%}
+  .hero-form .btn{flex:none}
+  .fineprint{order:8}
+  .hero-stats{order:9}
+}
+@media(max-width:380px){
+  .laptop{margin-left:128px}
+  .phone{width:114px}
+  .dash-row{font-size:11px}
+}
