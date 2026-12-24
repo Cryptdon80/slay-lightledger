@@ -220,7 +220,7 @@
       lines.push((i + 1) + '. ' + clock(s) + ', ' + s.course + ', ' + s.minutes + ' min, ' +
         (s.kind === 'online' ? 'light likely ' + s.power + '%' : 'offline, no data') + '. ' + s.task);
     });
-    lines.push('', 'Honest limits: light reliability is student reported, data use presets are estimates, and no marks are promised.');
+    lines.push('', 'Proof and roadmap: light reliability is student reported, data use presets are estimates, and no marks are promised.');
     return lines.join('\n');
   }
 
