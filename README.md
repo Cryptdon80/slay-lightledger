@@ -30,6 +30,15 @@ ignore all three, so the plan dies on the first dark evening.
 5. You get a receipt: sessions, coverage, data cost, budget left, a
    stable fingerprint, per course risk labels, a first days schedule,
    an offline download pack, a WhatsApp summary and JSON export.
+6. Read the plan three more ways: deadline risk flags per exam date
+   (nearest first, with the session gap and next step), the algorithm
+   in plain words with your live numbers, and calendar reminders as an
+   .ics download (one event per session with a 15 minute alert, plus
+   an all day exam marker with a day before alert).
+7. Offline proof section: run the check on the page to see the plan
+   rebuild on this device, local storage write and read back, the
+   offline app copy registered by the service worker, and your live
+   network state. Airplane mode test steps are listed on the page.
 
 ## Run it
 
@@ -41,9 +50,9 @@ Run the tests with Node:
 
     node tests.js
 
-54 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
+63 tests cover the planner, CSV import, countdown risk, offline pack text, share receipt, budget cap, zero budget offline mode, no
 power mode, invalid inputs, urgency weighting, overnight power windows,
-receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator, the WhatsApp summary, and the review fix surfaces (proof strip, persistence, export, limits, spring menu).
+receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator, the WhatsApp summary, and the review fix surfaces (proof strip, persistence, export, limits, spring menu), plain words algorithm steps with live numbers, deadline risk flags, calendar .ics export with reminders and exam markers, and the offline proof report.
 
 ## Proof
 
@@ -53,7 +62,7 @@ daily cap spread, session and data presets with visible maths, budget
 sensitivity, today next 3, risk labels, exam countdown risk, course CSV
 import with line errors, receipt fingerprint, offline pack text
 download, share receipt, exports, optional AI prompt generator that
-runs offline and calls no model, skip link and focus states, live proof strip in the first screen (sessions, light window and reliability, data budget left, nearest exam countdown from planner state), planner inputs saved in localStorage on the device and restored after refresh, copy and download plan text, download plan JSON, share plan, proof and roadmap and rubric mapping section, spring menu that closes then lands and stays closed.
+runs offline and calls no model, skip link and focus states, live proof strip in the first screen (sessions, light window and reliability, data budget left, nearest exam countdown from planner state), planner inputs saved in localStorage on the device and restored after refresh, copy and download plan text, download plan JSON, share plan, proof and roadmap and rubric mapping section, spring menu that closes then lands and stays closed, plain words algorithm steps, deadline risk view, calendar .ics reminders export, offline proof check with service worker offline copy (sw.js).
 
 Sample or estimated: the Unilorin courses are illustrative. Data use
 presets are 60, 180 or 350 MB per online hour and labelled in the receipt maths.

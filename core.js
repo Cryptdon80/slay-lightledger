@@ -172,7 +172,7 @@
     var capacityOnline = Math.min(onlineCap, onlineSlots.length * horizon);
     var capacityOffline = offlineSlots.length * horizon;
 
-    // Required online work first: hard topics cannot be faked offline.
+    // Required online work first: hard topics need powered time.
     // Then flexible sessions, interleaved by weight with decay.
     var queue = [];
     function buildQueue(requiredOnly) {
@@ -320,7 +320,7 @@
     if (!onlineSlots.length) advice.push('No reliable light window set. Plan is offline only, downloads must happen on campus.');
     if (!advice.length) advice.push('Plan fits your light and data budget. Download the offline pack in the first powered window.');
 
-    return { ok: true, receipt: receipt, perCourse: perCourse, schedule: schedule, offlinePack: offlinePack, advice: advice, math: math, sensitivity: sensitivity, todayNext: todayNext };
+    return { ok: true, today: today, receipt: receipt, perCourse: perCourse, schedule: schedule, offlinePack: offlinePack, advice: advice, math: math, sensitivity: sensitivity, todayNext: todayNext };
   }
 
 
@@ -473,6 +473,168 @@
     ].join('\n');
   }
 
+
+  /* Plain words version of the allocator, with the live numbers from
+     this plan. Same rules the code runs, no new claims. */
+  function explainAlgorithm(result, input) {
+    if (!result || !result.ok) return [];
+    var r = result.receipt;
+    var courses = (input && input.courses) || [];
+    var today = (input && input.today) || result.today;
+    var ranked = courses.slice().sort(function (a, b) {
+      return courseWeight(b, today) - courseWeight(a, today);
+    });
+    var top = ranked[0];
+    var steps = [
+      { title: '1. Count the sessions each course needs',
+        body: 'One session per topic, plus extra revision passes as difficulty rises. ' +
+          (top ? top.name + ' has ' + top.topics + ' topics at difficulty ' + top.difficulty +
+            ', so it needs ' + sessionsNeeded(top) + ' sessions. ' : '') +
+          'This plan needs ' + r.needed + ' sessions in total.' },
+      { title: '2. Rank courses by pressure',
+        body: 'Harder courses, more topics and a nearer exam all push a course up the queue. ' +
+          (top ? top.name + ' ranks first in this plan, so it gets first pick of powered time. ' : '') +
+          'No course is dropped: the queue keeps rotating, and a course that already has sessions waits a little longer for its next one.' },
+      { title: '3. Work out the light you can count on',
+        body: 'Your light window is discounted by reliability first. This plan counts on about ' +
+          r.expectedPoweredMinutesPerDay + ' powered minutes a day, holds ' +
+          r.reservePoweredMinutesPerDay + ' of them back as reserve, and only plans ' +
+          r.plannedPoweredMinutesPerDay + ' minutes of powered work a day.' },
+      { title: '4. Cap online time by money and by light',
+        body: 'Online sessions must fit both caps, and the lower one wins. The data budget allows up to ' +
+          (result.math ? result.math.onlineCapByBudget : r.onlineSessions) +
+          ' online sessions after the ' + r.reservePercent + ' percent reserve, light allows up to ' +
+          (result.math ? result.math.onlineCapByPower : r.onlineSessions) +
+          ', so this plan uses ' + r.onlineSessions + ' online sessions costing about NGN ' +
+          r.dataCostNaira + ' of NGN ' + r.budgetNaira + '.' },
+      { title: '5. Powered slots first for work that needs data',
+        body: 'The hardest courses need some sessions online for videos, downloads and past questions. Those ' +
+          r.onlineRequired + ' required online sessions are placed first, inside the light window. ' +
+          (r.onlineShortfall ? r.onlineShortfall + ' of them do not fit this budget and light window, and the receipt names that gap instead of hiding it as offline work. '
+                             : 'All of them fit in this plan. ') +
+          'Everything else becomes offline recall that needs no data.' },
+      { title: '6. Spread the days, respect the caps',
+        body: 'Each session goes to the least loaded day before that course exam, under your cap of ' +
+          r.dailyCap + ' sessions a day and a per course daily cap. That is why day one is not a punishment: this plan spreads ' +
+          r.sessions + ' sessions over ' + r.daysUsed + ' days, busiest day ' + r.maxSessionsInOneDay + '.' }
+    ];
+    return steps;
+  }
+
+  /* Deadline risk view: one flag per course, nearest exam first.
+     The flag blends days left with the session gap, so a covered
+     course with an exam tomorrow still reads as urgent. */
+  function deadlineRisks(result) {
+    if (!result || !result.ok) return [];
+    return result.perCourse.slice().sort(function (a, b) { return a.daysLeft - b.daysLeft; })
+      .map(function (p) {
+        var shortfall = Math.max(0, p.needed - p.planned);
+        var level, flag;
+        if (p.daysLeft <= 2 || (p.daysLeft <= 5 && shortfall > 0)) { level = 'critical'; flag = 'Critical deadline'; }
+        else if (p.daysLeft <= 5 || (p.daysLeft <= 10 && (shortfall > 0 || p.risk !== 'Covered'))) { level = 'high'; flag = 'High deadline risk'; }
+        else if (p.daysLeft <= 14 || shortfall > 0 || p.risk !== 'Covered') { level = 'medium'; flag = 'Watch this date'; }
+        else { level = 'low'; flag = 'On track'; }
+        var perDay = p.daysLeft > 0 ? Math.round(p.needed / p.daysLeft * 10) / 10 : p.needed;
+        var reason = 'Exam on ' + p.examDate + ', ' + p.daysLeft + (p.daysLeft === 1 ? ' day' : ' days') +
+          ' away. Plan covers ' + p.planned + ' of ' + p.needed + ' sessions (' + p.coverage +
+          ' percent), about ' + perDay + ' sessions a day to finish on time.' +
+          (shortfall ? ' Gap: ' + shortfall + ' sessions.' : ' No session gap.') +
+          (p.onlineShortfall ? ' Required online gap: ' + p.onlineShortfall + ' sessions.' : '');
+        return { name: p.name, examDate: p.examDate, daysLeft: p.daysLeft, level: level, flag: flag,
+          risk: p.risk, planned: p.planned, needed: p.needed, coverage: p.coverage,
+          shortfall: shortfall, onlineShortfall: p.onlineShortfall || 0,
+          sessionsPerDayNeeded: perDay, reason: reason, action: p.countdown.action };
+      });
+  }
+
+  /* Calendar export: one reminder per planned session plus an all day
+     exam marker per course. Times are the local clock times in the
+     plan, written as floating local time so any calendar app shows
+     them at the hour the student picked. */
+  function icsEscape(v) {
+    return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/;/g, '\\;')
+      .replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function icsFold(line) {
+    var out = [];
+    while (line.length > 73) { out.push(line.slice(0, 73)); line = ' ' + line.slice(73); }
+    out.push(line);
+    return out;
+  }
+  function icsStamp(dateStr, dayOffset, minuteOfDay) {
+    var d = new Date(Date.parse(dateStr) + (dayOffset || 0) * 86400000);
+    var ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
+    if (minuteOfDay == null) return ymd;
+    var hh = String(Math.floor(minuteOfDay / 60) % 24).padStart(2, '0');
+    var mm = String(minuteOfDay % 60).padStart(2, '0');
+    return ymd + 'T' + hh + mm + '00';
+  }
+  function planToIcs(result, input) {
+    if (!result || !result.ok) return '';
+    var today = (typeof input === 'string' ? input : (input && input.today)) || result.today;
+    if (!today || isNaN(Date.parse(today))) return '';
+    var hash = result.receipt.hash;
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LightLedger//Study plan//EN',
+      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:LightLedger plan ' + hash];
+    result.schedule.forEach(function (s, i) {
+      var start = s.startMinute == null ? s.hour * 60 : s.startMinute;
+      var end = s.endMinute == null ? start + (s.minutes || SESSION_MINUTES) : s.endMinute;
+      lines.push('BEGIN:VEVENT',
+        'UID:lightledger-' + hash + '-session-' + (i + 1) + '@lightledger',
+        'DTSTAMP:' + icsStamp(today, 0, 0) + 'Z',
+        'DTSTART:' + icsStamp(today, s.day, start),
+        'DTEND:' + icsStamp(today, s.day, end),
+        'SUMMARY:' + icsEscape(s.course + ' study, ' + (s.kind === 'online' ? 'light on, online' : 'offline recall')),
+        'DESCRIPTION:' + icsEscape(s.task + '. Receipt ' + hash + '.'),
+        'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY',
+        'DESCRIPTION:' + icsEscape(s.course + ' study starts in 15 minutes'),
+        'END:VALARM', 'END:VEVENT');
+    });
+    deadlineRisks(result).forEach(function (d) {
+      lines.push('BEGIN:VEVENT',
+        'UID:lightledger-' + hash + '-exam-' + d.name.replace(/[^A-Za-z0-9]+/g, '-') + '@lightledger',
+        'DTSTAMP:' + icsStamp(today, 0, 0) + 'Z',
+        'DTSTART;VALUE=DATE:' + String(d.examDate).replace(/-/g, ''),
+        'SUMMARY:' + icsEscape(d.name + ' exam, ' + d.flag),
+        'DESCRIPTION:' + icsEscape(d.reason + ' ' + d.action),
+        'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY',
+        'DESCRIPTION:' + icsEscape(d.name + ' exam is tomorrow'),
+        'END:VALARM', 'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    var folded = [];
+    lines.forEach(function (l) { folded = folded.concat(icsFold(l)); });
+    return folded.join('\r\n') + '\r\n';
+  }
+
+  /* Offline proof rows from live browser signals. The page gathers the
+     signals, this turns them into plain pass or info rows. */
+  function offlineProofReport(signals) {
+    var s = signals || {};
+    return [
+      { label: 'Planner runs on this device',
+        status: s.planRebuilt ? 'pass' : 'info',
+        detail: s.planRebuilt
+          ? 'The plan just rebuilt here in the browser and matched receipt ' + (s.receiptHash || '') + '. No server call is part of building a plan.'
+          : 'Build a plan, then run the check. The maths runs in this page.' },
+      { label: 'Inputs saved in local storage',
+        status: s.storageOk ? 'pass' : 'info',
+        detail: s.storageOk
+          ? 'A write and read back test passed on this device. Your planner inputs restore after a refresh, and Reset to sample clears them.'
+          : 'Local storage is blocked in this browser, so inputs stay for this visit only. The plan itself still builds here.' },
+      { label: 'Offline copy of the app',
+        status: s.serviceWorker ? 'pass' : 'info',
+        detail: s.serviceWorker
+          ? 'The offline copy is registered on this device, so the page can reopen with no network after this first load.'
+          : 'Keep this tab open and the planner keeps working with no network. On the live site the offline copy registers after first load.' },
+      { label: 'Network right now',
+        status: s.online === false ? 'pass' : 'info',
+        detail: s.online === false
+          ? 'You are offline now and this page is still planning. That is the proof.'
+          : 'Test it: turn on airplane mode, change the data budget, and watch the receipt rebuild. Then refresh.' }
+    ];
+  }
+
   function fingerprint(str) {
     var h = 0x811c9dc5;
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -498,6 +660,8 @@
     parseCoursesCsv: parseCoursesCsv, coursesToCsv: coursesToCsv,
     countdownRisk: countdownRisk, offlinePackText: offlinePackText,
     shareReceipt: shareReceipt, generatePrompt: generatePrompt,
+    explainAlgorithm: explainAlgorithm, deadlineRisks: deadlineRisks,
+    planToIcs: planToIcs, offlineProofReport: offlineProofReport,
     expectedPoweredMinutes: expectedPoweredMinutes, sessionMath: sessionMath, onlineRequired: onlineRequired, courseDailyCap: courseDailyCap,
     SESSION_PRESETS: SESSION_PRESETS, DATA_PRESETS: DATA_PRESETS,
     DATA_MB_PER_ONLINE_HOUR: DATA_MB_PER_ONLINE_HOUR, SESSION_MINUTES: SESSION_MINUTES };

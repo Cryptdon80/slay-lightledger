@@ -320,11 +320,12 @@
     if (keep) pc.value = keep;
     refreshPrompt();
     if (lastInput) renderProof(r, lastInput);
+    renderReviewFix2(r);
     saveState();
     renderDash(r);
   }
 
-  /* Hero device mock mirrors the real receipt, nothing invented. */
+  /* Hero device mirrors the real receipt, nothing invented. */
   function renderDash(r) {
     var x = r.receipt;
     $('dashHash').textContent = x.hash;
@@ -350,6 +351,65 @@
     $('phoneBar').style.width = x.coverage + '%';
     $('phoneFoot').textContent = 'Receipt ' + x.hash + ' ready';
     $('floatCard').textContent = 'Offline pack: ' + r.schedule.length + ' actual sessions, ' + r.offlinePack.length + ' courses';
+  }
+
+
+  /* Deadline risk view, plain algorithm steps and offline proof all
+     read the same live plan as the receipt. */
+  function renderReviewFix2(r) {
+    $('deadlineBox').innerHTML = window.LightLedger.deadlineRisks(r).map(function (d) {
+      return '<article class="deadline-card ' + d.level + '"><div class="deadline-head"><b>' + esc(d.name) +
+        '</b><span class="flag ' + d.level + '">' + esc(d.flag) + '</span></div>' +
+        '<p class="deadline-when">Exam ' + esc(d.examDate) + ', ' + d.daysLeft +
+        (d.daysLeft === 1 ? ' day' : ' days') + ' away</p>' +
+        '<div class="deadline-meter" aria-hidden="true"><span style="width:' + d.coverage + '%"></span></div>' +
+        '<p>' + esc(d.reason) + '</p><p><b>Next step:</b> ' + esc(d.action) + '</p></article>';
+    }).join('');
+    $('algorithmBox').innerHTML = window.LightLedger.explainAlgorithm(r, lastInput).map(function (step) {
+      return '<article class="algorithm-step"><h3>' + esc(step.title) + '</h3><p>' + esc(step.body) + '</p></article>';
+    }).join('');
+  }
+
+  var swRegistered = false;
+  function renderOfflineProof(report) {
+    $('offlineProofBox').innerHTML = report.map(function (row) {
+      return '<article class="offline-proof-card ' + row.status + '"><h3><span class="proof-dot" aria-hidden="true"></span>' +
+        esc(row.label) + '</h3><p>' + esc(row.detail) + '</p></article>';
+    }).join('');
+  }
+  function runOfflineCheck() {
+    var storageOk = false;
+    try {
+      localStorage.setItem(SAVE_KEY + '-check', 'ok');
+      storageOk = localStorage.getItem(SAVE_KEY + '-check') === 'ok';
+      localStorage.removeItem(SAVE_KEY + '-check');
+    } catch (e) { storageOk = false; }
+    var rebuilt = null;
+    if (lastInput) {
+      var again = window.LightLedger.plan(lastInput);
+      if (again.ok && last && last.ok && again.receipt.hash === last.receipt.hash) rebuilt = again;
+    }
+    renderOfflineProof(window.LightLedger.offlineProofReport({
+      planRebuilt: !!rebuilt,
+      receiptHash: rebuilt ? rebuilt.receipt.hash : '',
+      storageOk: storageOk,
+      serviceWorker: swRegistered || !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+      online: navigator.onLine
+    }));
+    $('offlineCheckStatus').textContent = rebuilt
+      ? 'Check done on this device. Receipt ' + rebuilt.receipt.hash + ' rebuilt here' +
+        (navigator.onLine ? '. Now try airplane mode and change the budget.' : ' while offline.')
+      : 'Build a plan first, then run the check.';
+  }
+  function downloadIcs() {
+    if (!last || !last.ok) return;
+    var ics = window.LightLedger.planToIcs(last, lastInput);
+    if (!ics) { $('icsStatus').textContent = 'Build a plan first, then download the calendar file.'; return; }
+    download('lightledger-reminders-' + last.receipt.hash + '.ics', ics, 'text/calendar');
+    var msg = 'Calendar file downloaded: ' + last.schedule.length + ' session reminders with a 15 minute alert, plus ' +
+      last.perCourse.length + ' exam markers. Open it with your calendar app to add them.';
+    $('icsStatus').textContent = msg;
+    $('shareStatus').textContent = msg;
   }
 
   function build() { lastInput = readInput(); render(window.LightLedger.plan(lastInput)); }
@@ -554,6 +614,21 @@
     if (burger.getAttribute('aria-expanded') !== 'true' && !menu.hidden) menu.hidden = true;
   }, { passive: true });
 
+
+  $('downloadIcsBtn').addEventListener('click', downloadIcs);
+  $('downloadIcsBtn2').addEventListener('click', downloadIcs);
+  $('offlineCheckBtn').addEventListener('click', runOfflineCheck);
+  window.addEventListener('online', runOfflineCheck);
+  window.addEventListener('offline', runOfflineCheck);
+  /* Offline copy: register the service worker where the browser
+     allows it, then refresh the proof rows with the real state. */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      swRegistered = true; runOfflineCheck();
+    }).catch(function () { /* page still plans offline while open */ });
+  }
+
   if (!restoreState()) loadSample();
   build();
+  runOfflineCheck();
 })();

@@ -1,0 +1,34 @@
+/* Review fix 2: deadline risk, plain algorithm, offline proof.
+   Same white ledger and violet identity, same nav and device motion. */
+.deadline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 6px}
+.deadline-card{border:1px solid #e4ddff;border-radius:16px;background:#fbfaff;padding:15px 17px}
+.deadline-card.critical{border-color:#f3b8c6;background:#fff7f9}
+.deadline-card.high{border-color:#f0d3a8;background:#fffaf0}
+.deadline-card.low{border-color:#bfe6cf;background:#f6fff9}
+.deadline-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.deadline-head b{font-size:17px;letter-spacing:-.01em}
+.flag{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap;background:#f1ebff;color:#4822bd}
+.flag.critical{background:#ffe1e9;color:#9c1239}
+.flag.high{background:#ffedcf;color:#8a5a00}
+.flag.medium{background:#f1ebff;color:#4822bd}
+.flag.low{background:#dcf5e6;color:#14663a}
+.deadline-when{font-weight:800;color:var(--violet);margin:9px 0 0;font-size:14px}
+.deadline-card p{color:#45405e;font-size:14px;line-height:1.55;margin:8px 0 0}
+.deadline-meter{height:8px;border-radius:999px;background:#ece5ff;overflow:hidden;margin-top:11px}
+.deadline-meter span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#5b2ee5)}
+.deadline-card.critical .deadline-meter span{background:linear-gradient(90deg,#e11d48,#9c1239)}
+.deadline-card.high .deadline-meter span{background:linear-gradient(90deg,#f59e0b,#b45309)}
+.deadline-card.low .deadline-meter span{background:linear-gradient(90deg,#22c55e,#15803d)}
+.algorithm-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:14px}
+.algorithm-step{border:1px solid #e4ddff;border-radius:16px;background:#fff;padding:15px 17px;box-shadow:0 10px 26px rgba(59,20,158,.05)}
+.algorithm-step h3{margin:0;font-size:15.5px;color:#2a1a5e}
+.algorithm-step p{color:#45405e;font-size:14px;line-height:1.6;margin:8px 0 0}
+.offline-proof-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 6px}
+.offline-proof-card{border:1px solid #e4ddff;border-radius:16px;background:#fbfaff;padding:15px 17px}
+.offline-proof-card h3{margin:0;font-size:15px;color:#2a1a5e;display:flex;align-items:center;gap:8px}
+.proof-dot{width:10px;height:10px;border-radius:50%;background:#c9b8ff;flex:none}
+.offline-proof-card.pass .proof-dot{background:#22c55e;box-shadow:0 0 0 4px #dcf5e6}
+.offline-proof-card p{color:#45405e;font-size:14px;line-height:1.55;margin:8px 0 0}
+.offline-test-steps{color:#45405e;line-height:1.7;padding-left:22px;margin:14px 0 0;font-size:14.5px}
+@media(max-width:520px){.deadline-grid,.algorithm-steps,.offline-proof-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.deadline-meter span{transition:none}}

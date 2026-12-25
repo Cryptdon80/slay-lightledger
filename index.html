@@ -19,6 +19,7 @@ svg{max-width:100%;height:auto}
 </style><link rel="stylesheet" href="super1224.css?v=super1224">
 <link rel="stylesheet" href="reviewfix.css?v=reviewfix1">
 <link rel="stylesheet" href="herofix.css?v=herofix1">
+<link rel="stylesheet" href="reviewfix2.css?v=reviewfix2">
 </head>
 <body>
 <a class="skip" href="#planner">Skip to planner</a>
@@ -245,6 +246,7 @@ svg{max-width:100%;height:auto}
       <button class="btn ghost" id="downloadPlanTextBtn" type="button">Download plan text</button>
       <button class="btn ghost" id="exportBtn" type="button">Download plan JSON</button>
       <button class="btn ghost" id="shareBtn" type="button">Share plan</button>
+      <button class="btn ghost" id="downloadIcsBtn" type="button">Download calendar reminders (.ics)</button>
       <p id="shareStatus" class="import-status" role="status" aria-live="polite"></p>
     </div>
     <h3>What if light or money changes</h3>
@@ -259,6 +261,23 @@ svg{max-width:100%;height:auto}
     <div id="schedule" class="schedule"></div>
   </section>
 
+
+  <section id="deadlines" class="panel reveal">
+    <h2>Deadline risk view</h2>
+    <p class="sub">Every exam date gets a flag, nearest first. The flag blends days left with the session gap, so a covered course with an exam tomorrow still reads as urgent. Download the calendar file and each session lands in your calendar with a 15 minute reminder, plus an exam marker the day before.</p>
+    <div id="deadlineBox" class="deadline-grid" aria-live="polite"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="downloadIcsBtn2" type="button">Download calendar reminders (.ics)</button>
+      <p id="icsStatus" class="import-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="algorithm" class="panel reveal">
+    <h2>How the plan is built, in plain words</h2>
+    <p class="sub">No black box. These are the exact steps the planner runs, with the numbers from your plan above. Change an input and the worked numbers change with it.</p>
+    <div id="algorithmBox" class="algorithm-steps" aria-live="polite"></div>
+  </section>
+
   <section id="pack" class="panel reveal">
     <h2>Offline pack</h2>
     <p class="sub">Download these inside the first powered window. After that, no light and no data can stop the plan.</p>
@@ -266,7 +285,7 @@ svg{max-width:100%;height:auto}
     <div class="row-btns"><button class="btn primary" id="packDownloadBtn" type="button">Download offline pack (.txt)</button></div>
     <div class="prompt-box">
       <h3>Optional AI prompt, generated offline</h3>
-      <p class="sub">LightLedger writes a ready prompt on your phone, from your plan. Paste it into any AI tutor you already use, with your own notes, or skip it and read offline.</p>
+      <p class="sub">Note: LightLedger writes the prompt on your phone. This writes a ready prompt on your phone, from your plan. Paste it into any AI tutor you already use, with your own notes, or skip it and read offline.</p>
       <div class="prompt-controls">
         <label>Course <select id="promptCourse"></select></label>
         <label>Mode
@@ -285,6 +304,23 @@ svg{max-width:100%;height:auto}
     </div>
   </section>
 
+
+  <section id="offline-proof" class="panel reveal">
+    <h2>Offline proof, test it yourself</h2>
+    <p class="sub">The planner maths runs in this page, on this device. Your inputs save in local storage on this device and restore after a refresh. Nothing is uploaded to build a plan.</p>
+    <div id="offlineProofBox" class="offline-proof-grid" aria-live="polite"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="offlineCheckBtn" type="button">Run the offline check</button>
+      <p id="offlineCheckStatus" class="import-status" role="status" aria-live="polite">Then try airplane mode: change the data budget and watch the receipt rebuild with no network.</p>
+    </div>
+    <ol class="offline-test-steps">
+      <li>Build your plan and note the receipt code.</li>
+      <li>Turn on airplane mode or switch data off.</li>
+      <li>Change the data budget or light reliability. The receipt, deadline flags and plain steps rebuild on the spot.</li>
+      <li>Refresh the page. Your saved inputs restore from local storage on this device.</li>
+    </ol>
+  </section>
+
   <section id="proof" class="panel reveal">
     <h2>Proof</h2>
     <div class="proof-grid">
@@ -295,7 +331,8 @@ svg{max-width:100%;height:auto}
         <li>Optional AI prompt generator that runs offline and calls no model.</li>
         <li>Power window model, data budget cap, course risk labels.</li>
         <li>Receipt with stable fingerprint, WhatsApp summary, JSON export.</li>
-        <li>Works fully offline after first load. No account, no server.</li></ul></div>
+        <li>Works fully offline after first load. No account, no server.</li>
+        <li>Plain words algorithm steps with live numbers, deadline risk flags per exam date, calendar reminders as an .ics download, and an offline proof check you can run on the page.</li></ul></div>
       <div><h3>Sample or estimated</h3><ul>
         <li>Unilorin sample courses are illustrative, not a real timetable.</li>
         <li>Data use presets are 60, 180 or 350 MB per online hour, labelled in the receipt maths.</li>
@@ -305,7 +342,7 @@ svg{max-width:100%;height:auto}
         <li>Automatic NEPA schedule feed per hostel area.</li>
         <li>Reminders by WhatsApp and automatic class timetable sync.</li></ul></div>
     </div>
-    <p class="sub">Responsible AI note: the planner is a transparent rule based agent. Every allocation can be traced to difficulty, exam distance, light probability and budget. No marks are promised, and no model output is faked.</p>
+    <p class="sub">Responsible AI note: the planner is a transparent rule based agent. Every allocation can be traced to difficulty, exam distance, light probability and budget. No marks are promised, and no model output is invented.</p>
   </section>
 
   <section id="limits" class="panel reveal">

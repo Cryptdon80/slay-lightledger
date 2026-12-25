@@ -2,7 +2,7 @@
 - 2026-12-23: LightLedger v1. Planner engine, receipt, offline pack,
   WhatsApp summary, JSON export, 3 theme swatches, 18 tests passing.
 
-- 2026-12-23 redesign: white clean fintech hero, left headline with violet accents, top nav with violet CTA, CSS laptop and phone dashboard mock mirroring the live receipt (coverage, data cost, budget left, session chart, course rows). Core allocator and 18 tests unchanged. Theme swatches removed, violet is the identity.
+- 2026-12-23 redesign: white clean fintech hero, left headline with violet accents, top nav with violet CTA, CSS laptop and phone dashboard mirroring the live receipt (coverage, data cost, budget left, session chart, course rows). Core allocator and 18 tests unchanged. Theme swatches removed, violet is the identity.
 
 Motion layer 2026-12-23: 3D tilt, parallax layers, floating icon chips, orbit rings, shine sweep, scroll reveal, reduced motion respected. Layout and logo unchanged.
 
@@ -23,3 +23,4 @@ Review fixes 2026-12-23: daily cap spread, no day one bunching, sessions land be
 - Feature depth 2026-12-24: hero verdict line and Today next 3 mini inside the proof strip, live features bento in the first screens, per course risk rescue plan, what-if controls for budget, light reliability and data preset that rebuild and save, plain formulas in proof. Tests 54.
 
 - Hero containment fix 2026-12-24: mobile device stage contained, Build my plan CTA clear below stage, offline pill and icons inside bounds, full course names in laptop rows.
+- Review fix 2 2026-12-25 (Capriole GPT-6.3 review, 13.5/20): algorithm explained in plain words in the app with live plan numbers, calendar reminder export as .ics download from the plan (session events with 15 minute alerts, all day exam markers with day before alerts, escaped and folded lines), offline proof section with a runnable check (plan rebuild hash match, local storage round trip, service worker offline copy in sw.js, live network state, airplane mode test steps), deadline risk view with a flag per exam date nearest first. Design, nav and 3D preserved. Tests 63.

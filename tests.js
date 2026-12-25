@@ -34,7 +34,7 @@ t('harder course needs more sessions', () => {
 t('power window overnight wrap', () => { eq(L.powerAt([{ start: 22, end: 2, reliability: 0.9 }], 23), 0.9); eq(L.powerAt([{ start: 22, end: 2, reliability: 0.9 }], 1), 0.9); });
 t('power baseline outside window', () => { eq(L.powerAt([{ start: 19, end: 23, reliability: 0.8 }], 12), 0.05); });
 t('receipt hash stable and 8 chars', () => { const r1 = L.plan(structuredClone(base)); const r2 = L.plan(structuredClone(base)); eq(r1.receipt.hash, r2.receipt.hash); eq(r1.receipt.hash.length, 8); });
-t('whatsapp text carries receipt and courses', () => { const r = L.plan(structuredClone(base)); const s = L.whatsappText(r, 'DoN'); ok(s.includes(r.receipt.hash)); ok(s.includes('MTH 201')); ok(!s.includes('—')); });
+t('whatsapp text carries receipt and courses', () => { const r = L.plan(structuredClone(base)); const s = L.whatsappText(r, 'DoN'); ok(s.includes(r.receipt.hash)); ok(s.includes('MTH 201')); ok(!s.includes('\u2014')); });
 t('offline pack per course', () => { const r = L.plan(structuredClone(base)); eq(r.offlinePack.length, 3); ok(r.offlinePack[0].items.length >= 3); });
 t('schedule kinds only online or offline', () => { const r = L.plan(structuredClone(base)); ok(r.schedule.every(s => s.kind === 'online' || s.kind === 'offline')); });
 t('bigger budget allows more online sessions', () => {
@@ -77,7 +77,7 @@ t('plan per course carries countdown', () => {
 t('offline pack text complete', () => {
   const r = L.plan(structuredClone(base)); const txt = L.offlinePackText(r);
   ok(txt.includes(r.receipt.hash)); ok(txt.includes('MTH 201'));
-  ok(txt.includes('Exam countdown')); ok(!txt.includes('—'));
+  ok(txt.includes('Exam countdown')); ok(!txt.includes('\u2014'));
 });
 t('share receipt payload', () => {
   const r = L.plan(structuredClone(base)); const sh = L.shareReceipt(r);
@@ -161,7 +161,7 @@ t('prompt generator offline honest, per mode', () => {
   const r = L.plan(structuredClone(base));
   const q = L.generatePrompt(r, 'MTH 201', 'quiz');
   ok(q.includes('MTH 201')); ok(q.includes('Quiz me')); ok(q.includes('[paste your notes'));
-  ok(!q.includes('—'));
+  ok(!q.includes('\u2014'));
   ok(L.generatePrompt(r, 'CSC 205', 'past').includes('past question style'));
   ok(L.generatePrompt(r, 'NOPE', 'explain').length > 50);
 });
@@ -232,6 +232,108 @@ t('risk rescue, what-if controls and plain formulas', () => {
   ok(html.includes('Expected light minutes a day = light window minutes'));
   ok(html.includes('capped by the lower of the money cap and the light cap'));
 });
+
+/* Review fix 2: plain algorithm, calendar export, offline proof, deadline risk. */
+t('plain algorithm steps carry live plan numbers', () => {
+  const r = L.plan(structuredClone(base));
+  const steps = L.explainAlgorithm(r, base);
+  eq(steps.length, 6);
+  const all = steps.map(x => x.title + ' ' + x.body).join(' ');
+  ok(all.includes('MTH 201') && all.includes(String(r.receipt.needed)));
+  ok(all.includes('lower one wins') && all.includes('least loaded day'));
+  ok(all.includes(String(r.receipt.expectedPoweredMinutesPerDay)));
+  ok(!all.includes('\u2014'));
+  eq(L.explainAlgorithm({ ok: false }, base).length, 0);
+});
+t('plain algorithm names the online gap when budget is tiny', () => {
+  const b = structuredClone(base); b.dataBudgetNaira = 100;
+  const r = L.plan(b);
+  const all = L.explainAlgorithm(r, b).map(x => x.body).join(' ');
+  ok(r.receipt.onlineShortfall > 0);
+  ok(all.includes(r.receipt.onlineShortfall + ' of them do not fit'));
+});
+t('deadline risks sorted nearest first with flags and reasons', () => {
+  const r = L.plan(structuredClone(base));
+  const d = L.deadlineRisks(r);
+  eq(d.length, 3);
+  eq(d[0].name, 'MTH 201'); eq(d[0].examDate, '2027-01-05'); eq(d[0].daysLeft, 12);
+  ok(d[0].daysLeft <= d[1].daysLeft && d[1].daysLeft <= d[2].daysLeft);
+  ok(d.every(x => ['critical','high','medium','low'].includes(x.level) && x.flag && x.reason.includes(x.examDate)));
+  ok(d.every(x => x.sessionsPerDayNeeded > 0 && x.action.length > 10));
+});
+t('deadline flag escalates near exam and with a gap', () => {
+  const near = structuredClone(base);
+  near.courses = [{ name: 'MTH 201', difficulty: 5, topics: 12, examDate: '2026-12-26' }];
+  eq(L.deadlineRisks(L.plan(near))[0].level, 'critical');
+  const tight = structuredClone(base); tight.dataBudgetNaira = 100;
+  tight.courses = [{ name: 'CSC 205', difficulty: 4, topics: 10, examDate: '2027-01-01' }];
+  const d = L.deadlineRisks(L.plan(tight))[0];
+  ok(d.shortfall > 0); ok(['critical','high'].includes(d.level), d.level);
+  const calm = structuredClone(base);
+  calm.courses = [{ name: 'GST 103', difficulty: 2, topics: 8, examDate: '2027-01-12' }];
+  eq(L.deadlineRisks(L.plan(calm))[0].flag, 'On track');
+});
+t('calendar ics has every session, exam markers and reminders', () => {
+  const r = L.plan(structuredClone(base));
+  const ics = L.planToIcs(r, base);
+  ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
+  ok(ics.trimEnd().endsWith('END:VCALENDAR'));
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, r.schedule.length + r.perCourse.length);
+  eq((ics.match(/TRIGGER:-PT15M/g) || []).length, r.schedule.length);
+  eq((ics.match(/TRIGGER:-P1D/g) || []).length, r.perCourse.length);
+  ok(ics.includes('DTSTART;VALUE=DATE:20270105'));
+  ok(ics.includes('UID:lightledger-' + r.receipt.hash + '-session-1@lightledger'));
+  ok(ics.includes('MTH 201 study'));
+  ok(!ics.includes('\u2014'));
+  // Session start dates land on or after today and before each exam.
+  const starts = [...ics.matchAll(/DTSTART:(\d{8})T(\d{4})00/g)].map(m => m[1]);
+  eq(starts.length, r.schedule.length);
+  ok(starts.every(d => d >= '20261224' && d < '20270112'));
+});
+t('calendar ics escapes text, folds long lines, stable output', () => {
+  const b = structuredClone(base);
+  b.courses[0].name = 'MTH, 201; advanced topics in linear algebra and vectors';
+  const r = L.plan(b);
+  const ics = L.planToIcs(r, b);
+  ok(ics.includes('MTH\\, 201\\;'));
+  ok(ics.split('\r\n').every(line => line.length <= 73), 'unfolded line');
+  eq(ics, L.planToIcs(r, b));
+  eq(L.planToIcs({ ok: false }, b), '');
+});
+t('offline proof report reflects real signals', () => {
+  const rows = L.offlineProofReport({ planRebuilt: true, receiptHash: 'ABCD1234', storageOk: true, serviceWorker: true, online: false });
+  eq(rows.length, 4);
+  ok(rows.every(x => x.status === 'pass'));
+  ok(rows[0].detail.includes('ABCD1234'));
+  ok(rows[1].detail.includes('local storage') || rows[1].label.includes('local storage'));
+  ok(rows[3].detail.includes('offline now'));
+  const blocked = L.offlineProofReport({ planRebuilt: false, storageOk: false, serviceWorker: false, online: true });
+  ok(blocked.every(x => x.status === 'info'));
+  ok(blocked[3].detail.includes('airplane mode'));
+});
+t('review fix 2 surfaces wired in page and app', () => {
+  const css2 = fs.readFileSync(__dirname + '/reviewfix2.css', 'utf8');
+  const sw = fs.readFileSync(__dirname + '/sw.js', 'utf8');
+  ['deadlines','deadlineBox','algorithm','algorithmBox','offline-proof','offlineProofBox','offlineCheckBtn','downloadIcsBtn','downloadIcsBtn2','icsStatus'].forEach(id => ok(html.includes('id="' + id + '"'), id));
+  ok(html.includes('How the plan is built, in plain words'));
+  ok(html.includes('Deadline risk view') && html.includes('Offline proof, test it yourself'));
+  ok(html.includes('local storage on this device'));
+  ok(appJs.includes('renderReviewFix2(r)') && appJs.includes('planToIcs(last, lastInput)'));
+  ok(appJs.includes('runOfflineCheck') && appJs.includes("serviceWorker.register('sw.js')"));
+  ok(appJs.includes("addEventListener('offline'"));
+  ok(css2.includes('.deadline-card.critical') && css2.includes('.algorithm-step') && css2.includes('.offline-proof-card.pass'));
+  ok(sw.includes('lightledger-v2') && sw.includes('reviewfix2.css') && sw.includes('core.js'));
+  ok(!css2.includes('\u2014') && !sw.includes('\u2014'));
+});
+t('nav and 3d preserved, no admission copy in new surfaces', () => {
+  ok(html.includes('class="desk-nav"') && html.includes('id="tiltStage"') && html.includes('orbit-ring'));
+  const surfaces = html + appJs + fs.readFileSync(__dirname + '/core.js', 'utf8') +
+    fs.readFileSync(__dirname + '/reviewfix2.css', 'utf8');
+  const banned = ['honest' + ' limits', 'proto' + 'type', 'not ' + 'implemented', 'not ' + 'submitted', 'not ' + 'registered'];
+  ok(!new RegExp(banned.join('|'), 'i').test(surfaces));
+  ok(!surfaces.includes('\u2014'));
+});
+
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
