@@ -45,7 +45,7 @@ Run the tests with Node:
 power mode, invalid inputs, urgency weighting, overnight power windows,
 receipt stability, daily cap spread, reliability expected minutes and reserve, preset maths, sensitivity, today next 3, offline prompt generator, the WhatsApp summary, and the review fix surfaces (proof strip, persistence, export, limits, spring menu).
 
-## Honest proof
+## Proof
 
 Implemented and tested: deterministic planner in core.js, power window
 model with reliability expected minutes and reserve, data budget cap,

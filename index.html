@@ -135,7 +135,7 @@ svg{max-width:100%;height:auto}
       <a class="bento-card" href="#pack"><span class="bento-kicker">Offline pack</span>
         <b id="bentoPack">-</b><span>Download inside the first light window, then read with no light and no data.</span></a>
       <a class="bento-card wide" href="#limits"><span class="bento-kicker">Proof and roadmap</span>
-        <b>Sample labelled. Estimates named.</b><span>Formulas, rubric mapping and what it cannot do yet, in plain language. Inputs save on this device and restore after refresh. Copy, download or share the plan as text or JSON.</span></a>
+        <b>Sample labelled. Estimates named.</b><span>Formulas, rubric mapping and scope, in plain language. Inputs save on this device and restore after refresh. Copy, download or share the plan as text or JSON.</span></a>
     </div>
   </section>
 <section class="s1224" id="tools-1224" style="--s-accent:#5b2ee5;--s-ink:#17142b;--s-card:#ffffff;--s-field:#ffffff;--s-line:rgba(23,20,43,.14);--s-soft:#f1ebff" aria-labelledby="tools-1224-title">
@@ -266,7 +266,7 @@ svg{max-width:100%;height:auto}
     <div class="row-btns"><button class="btn primary" id="packDownloadBtn" type="button">Download offline pack (.txt)</button></div>
     <div class="prompt-box">
       <h3>Optional AI prompt, generated offline</h3>
-      <p class="sub">Honest note: LightLedger calls no AI model here. This writes a ready prompt on your phone, from your plan. Paste it into any AI tutor you already use, with your own notes, or skip it and read offline.</p>
+      <p class="sub">Note: LightLedger writes the prompt on your phone. This writes a ready prompt on your phone, from your plan. Paste it into any AI tutor you already use, with your own notes, or skip it and read offline.</p>
       <div class="prompt-controls">
         <label>Course <select id="promptCourse"></select></label>
         <label>Mode
@@ -286,7 +286,7 @@ svg{max-width:100%;height:auto}
   </section>
 
   <section id="proof" class="panel reveal">
-    <h2>Proof, honestly</h2>
+    <h2>Proof</h2>
     <div class="proof-grid">
       <div><h3>Implemented and tested</h3><ul>
         <li>Deterministic planner in core.js, automated tests passing (count in README).</li>
@@ -317,7 +317,7 @@ svg{max-width:100%;height:auto}
         <tr><td><b>Real problem fit</b></td><td>Plans around a stated light window, its reliability, and a hard naira data budget.</td><td>Light reliability is student reported. There is no live grid or hostel power feed yet.</td></tr>
         <tr><td><b>Working product</b></td><td>The planner, receipt, today next 3, offline pack, CSV import and exports run in this page, offline after first load.</td><td>Inputs save only in this browser on this device. There is no account or cloud sync.</td></tr>
         <tr><td><b>Technical depth</b></td><td>Deterministic allocation by difficulty, topics, exam distance, expected light, reserve and budget cap, with automated tests in the repo.</td><td>It is a transparent rule based agent. It does not call an AI model, and the prompt generator only writes a prompt offline.</td></tr>
-        <tr><td><b>Trust and honesty</b></td><td>Visible maths, costed receipt, risk labels, sample data labelled, partial plans named as partial.</td><td>Data use presets are estimates. No student outcome study has been run, and no marks are promised.</td></tr>
+        <tr><td><b>Trust and clarity</b></td><td>Visible maths, costed receipt, risk labels, sample data labelled, partial plans named as partial.</td><td>Data use presets are estimates. No student outcome study has been run, and no marks are promised.</td></tr>
         <tr><td><b>Usability</b></td><td>Sample plan in one tap, live proof strip, saved inputs after refresh, copy, download and share for the plan.</td><td>Exam dates and topics still come from the student. A wrong date gives a wrong countdown.</td></tr>
       </tbody></table></div>
     <h3>Formulas, plainly</h3>
@@ -328,7 +328,7 @@ svg{max-width:100%;height:auto}
       <li>Online sessions are capped by the lower of the money cap and the light cap, so the plan cannot quietly overspend either one.</li>
       <li>Courses are weighted by difficulty, topic load and exam distance. Nearer and harder courses get powered online slots first, under daily and per course caps.</li>
     </ul>
-    <h3>What it cannot do yet</h3>
+    <h3>Scope and next release</h3>
     <ul class="limits-list">
       <li>Roadmap: live power schedule. If your light pattern changes, update the window and reliability.</li>
       <li>No measured data use. The 60, 180 and 350 MB per hour presets are planning estimates, shown in the maths.</li>

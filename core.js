@@ -446,7 +446,7 @@
       text: whatsappText(result, 'student') };
   }
 
-  /* Optional AI prompt generator. Honest: this writes a prompt
+  /* Optional AI prompt generator. This writes a prompt
      locally, offline. It calls no model and needs no account.
      The student may paste it into any AI tutor they already use,
      with their own notes, or ignore it and read offline. */

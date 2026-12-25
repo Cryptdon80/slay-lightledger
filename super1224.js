@@ -49,7 +49,7 @@ function setDate(id,daysFromNow){var e=$(id);if(e&&!e.value){var d=new Date();d.
   window.addEventListener("hashchange",close);
 })();
 
-/* Copy buttons with an honest fallback. */
+/* Copy buttons with an clear fallback. */
 document.querySelectorAll("[data-copy]").forEach(function(btn){
   btn.addEventListener("click",function(){
     var el=$(btn.getAttribute("data-copy"));if(!el)return;

@@ -198,7 +198,7 @@ t('export and share plan text and JSON', () => {
   ok(appJs.includes('function planText()'));
   ok(appJs.includes("kind: 'lightledger-plan'"));
 });
-t('honest limits and rubric mapping present, sample labelled', () => {
+t('proof and rubric mapping present, sample labelled', () => {
   ok(html.includes('Proof and roadmap and rubric mapping'));
   ok(html.includes('not a claim about official scoring weights'));
   ok(html.includes('Sample Unilorin courses are illustrative'));

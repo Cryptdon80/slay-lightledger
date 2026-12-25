@@ -10,7 +10,7 @@ Built with: vanilla JavaScript, deterministic planner in core.js,
 54 automated tests, no server, works offline.
 Demo video script, under 3 minutes: problem in hostel, load sample,
 build plan, read receipt, show at risk course, download offline pack,
-import a CSV, read countdown risk, download offline pack text, share receipt, proof section honesty.
+import a CSV, read countdown risk, download offline pack text, share receipt, proof section clarity.
 Live: https://cryptdon80.github.io/slay-lightledger/
 Repo: https://github.com/Cryptdon80/slay-lightledger
 Still needed before submit: demo video under 3 minutes, then Devpost submit.

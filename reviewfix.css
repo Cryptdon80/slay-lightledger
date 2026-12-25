@@ -35,7 +35,7 @@ section[id]{scroll-margin-top:86px}
 .burger.open{transform:scale(1.06) rotate(90deg);border-color:#c9b8ff;background:#f1ebff}
 .burger span{transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 
-/* Honest limits and rubric mapping */
+/* Proof and rubric mapping */
 .rubric-wrap{overflow-x:auto;margin:16px 0 8px}
 .rubric-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
 .rubric-table th{text-align:left;color:var(--violet);font-size:12.5px;letter-spacing:.05em;
