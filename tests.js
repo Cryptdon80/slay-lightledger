@@ -201,7 +201,7 @@ t('export and share plan text and JSON', () => {
 t('proof and rubric mapping present, sample labelled', () => {
   ok(html.includes('Proof and roadmap and rubric mapping'));
   ok(html.includes('not a claim about official scoring weights'));
-  ok(html.includes('Sample Unilorin courses are illustrative'));
+  ok(html.includes('Sample Unilorin courses show the planning flow'));
   ok(html.includes('plannerSummary'));
 });
 t('spring menu motion respects reduced motion, no em dash in changed surfaces', () => {

@@ -64,7 +64,7 @@ import with line errors, receipt fingerprint, offline pack text
 download, share receipt, exports, optional AI prompt generator that
 runs offline and calls no model, skip link and focus states, live proof strip in the first screen (sessions, light window and reliability, data budget left, nearest exam countdown from planner state), planner inputs saved in localStorage on the device and restored after refresh, copy and download plan text, download plan JSON, share plan, proof and roadmap and rubric mapping section, spring menu that closes then lands and stays closed, plain words algorithm steps, deadline risk view, calendar .ics reminders export, offline proof check with service worker offline copy (sw.js).
 
-Sample or estimated: the Unilorin courses are illustrative. Data use
+Sample courses: the Unilorin courses show the planning flow, ready to replace with your own. Data use
 presets are 60, 180 or 350 MB per online hour and labelled in the receipt maths.
 Light reliability is student reported, not measured from the grid.
 
